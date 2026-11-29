@@ -178,5 +178,15 @@
     "status": "aktif",
     "createdAt": "2026-11-28T04:18:48.133Z",
     "id": "ad-1795839528834"
+  },
+  {
+    "judul": "Kahot",
+    "tipe": "gambar",
+    "gambar": "/assets/uploads/img-1795916845942.jpg",
+    "link": "https://www.jelajahindonesia.com/",
+    "posisi": "sidebar",
+    "status": "aktif",
+    "createdAt": "2026-11-29T01:48:28.927Z",
+    "id": "ad-1795916909162"
   }
 ]
