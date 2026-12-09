@@ -178,5 +178,15 @@
     "status": "aktif",
     "createdAt": "2026-11-29T01:48:28.927Z",
     "id": "ad-1795916909162"
+  },
+  {
+    "judul": "Respiro Footer",
+    "tipe": "gambar",
+    "gambar": "/assets/uploads/img-1796781389922.jpg",
+    "link": "https://example.com",
+    "posisi": "footer-grid",
+    "status": "aktif",
+    "createdAt": "2026-12-09T01:57:14.741Z",
+    "id": "ad-1796781435522"
   }
 ]
