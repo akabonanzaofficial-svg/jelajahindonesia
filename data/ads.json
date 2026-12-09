@@ -110,16 +110,6 @@
     "id": "ad-1793112691071"
   },
   {
-    "judul": "Respiro",
-    "tipe": "gambar",
-    "gambar": "/assets/uploads/img-1796781335142.jpg",
-    "link": "https://example.com",
-    "posisi": "footer-grid",
-    "status": "aktif",
-    "createdAt": "2026-10-27T14:52:08.374Z",
-    "id": "ad-1793112728695"
-  },
-  {
     "judul": "Rectangel Footer",
     "tipe": "gambar",
     "gambar": "/assets/uploads/img-1793426027781.jpg",
