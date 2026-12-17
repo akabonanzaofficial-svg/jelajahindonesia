@@ -58,7 +58,7 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
     h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 700; }
-    
+
     ::-webkit-scrollbar { width: 10px; }
     ::-webkit-scrollbar-track { background: #f7f5f2; }
     ::-webkit-scrollbar-thumb { background: #16a34a; border-radius: 5px; }
@@ -87,6 +87,9 @@
     .prose h2, .prose h3 { margin-top: 2rem; margin-bottom: 1rem; font-weight: 700; }
     .prose ul, .prose ol { margin-left: 1.5rem; margin-bottom: 1.25rem; }
     .prose li { margin-bottom: .5rem; }
+    .prose a { color: #15803d; text-decoration: underline; text-underline-offset: 2px; }
+    .prose a:hover { color: #16a34a; }
+    .prose strong { font-weight: 700; color: #292524; }
     .skeleton { background: linear-gradient(90deg, #ebe7e1 0%, #f7f5f2 50%, #ebe7e1 100%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
     @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
     #backToTop { transform: translateY(100px); opacity: 0; pointer-events: none; transition: all .3s; }
@@ -197,8 +200,49 @@
     /* ============================================================
        CONSTANTS
        ============================================================ */
+    const API_URL = 'https://jelajah-api.akabonanza-official.workers.dev';
     const FALLBACK_IMAGE = 'https://images.pexels.com/photos/2166553/pexels-photo-2166553.jpeg?auto=compress&cs=tinysrgb&w=800';
     let heroInterval = null;
+
+    /* ============================================================
+       PAGE SERVICE (Halaman Statis)
+       ============================================================ */
+    const PageService = {
+      _cache: null,
+      _cacheTime: 0,
+      CACHE_TTL: 60000, // 1 menit
+      async getAll() {
+        const now = Date.now();
+        if (this._cache && (now - this._cacheTime) < this.CACHE_TTL) return this._cache;
+
+        // 1. Coba API (publik, tanpa auth)
+        try {
+          const res = await fetch(`${API_URL}/pages`);
+          if (res.ok) {
+            const data = await res.json();
+            const list = Array.isArray(data) ? data : (data.data || []);
+            this._cache = list.filter(p => p.status === 'aktif').sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
+            this._cacheTime = now;
+            return this._cache;
+          }
+        } catch (e) { /* lanjut ke fallback */ }
+
+        // 2. Fallback: /data/pages.json (statis di repo)
+        try {
+          const res = await fetch('/data/pages.json');
+          if (res.ok) {
+            const data = await res.json();
+            this._cache = data.filter(p => p.status === 'aktif').sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
+            this._cacheTime = now;
+            return this._cache;
+          }
+        } catch (e) { /* noop */ }
+
+        this._cache = [];
+        this._cacheTime = now;
+        return this._cache;
+      }
+    };
 
     /* ============================================================
        ADS SERVICE & COMPONENTS
@@ -264,7 +308,7 @@
     };
 
     /* ============================================================
-       DATA SERVICE
+       DATA SERVICE (Artikel)
        ============================================================ */
     const DataService = {
       _cache: { index: null, posts: {}, hero: null },
@@ -312,7 +356,6 @@
        ============================================================ */
     const BULAN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
 
-    // Timezone-safe: date-only string (YYYY-MM-DD) diparse manual
     const formatDate = (iso) => {
       if (!iso) return '-';
       const s = String(iso);
@@ -642,10 +685,79 @@
       }
     };
 
+    /* ============================================================
+       PAGE DETAIL VIEW — Halaman Statis (Tentang, Tim, Privasi, dll)
+       ============================================================ */
+    const PageDetailView = {
+      render(page, allPages) {
+        const stripHtml = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        const desc = stripHtml(page.isi).slice(0, 160);
+        const updated = page.updatedAt || page.createdAt;
+
+        setMeta({
+          title: `${page.judul} — Jelajah Indonesia`,
+          description: desc || 'Halaman informasi Jelajah Indonesia.',
+          image: FALLBACK_IMAGE,
+          url: `https://jelajahindonesia.com/${page.slug}`
+        });
+
+        const showSidebar = allPages.length >= 2;
+        const navHtml = showSidebar ? `
+          <aside class="lg:w-64 lg:flex-shrink-0 lg:order-first lg:sticky lg:top-24 lg:self-start">
+            <div class="bg-white rounded-2xl border border-warm-200 p-4">
+              <h3 class="font-bold text-xs uppercase tracking-widest text-warm-500 mb-3 px-2">Informasi</h3>
+              <ul class="space-y-1">
+                ${allPages.map(p => `
+                  <li>
+                    <a href="/${escapeHtml(p.slug)}" data-link
+                       class="block px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors ${p.slug === page.slug
+                         ? 'bg-green-100 text-green-700 border-l-4 border-green-600'
+                         : 'text-warm-600 hover:bg-warm-100 hover:text-green-700'}">
+                      ${escapeHtml(p.judul)}
+                    </a>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </aside>
+        ` : '';
+
+        return `
+          <div id="headerAdContainer"></div>
+
+          <section class="relative py-12 md:py-16 bg-gradient-to-br from-green-600 to-green-800 overflow-hidden">
+            <div class="relative max-w-7xl mx-auto px-6 text-center">
+              <h1 class="font-heading text-3xl md:text-5xl font-extrabold text-white mb-3">${escapeHtml(page.judul)}</h1>
+              ${updated ? `<p class="text-white/75 text-sm font-light">Diperbarui: ${formatDate(updated)}</p>` : ''}
+            </div>
+          </section>
+
+          <div id="heroAdContainer" class="max-w-5xl mx-auto px-6 mt-2"></div>
+
+          <section class="py-10 bg-warm-50">
+            <div class="max-w-6xl mx-auto px-6 flex flex-col lg:flex-row-reverse gap-8">
+              <article class="${showSidebar ? 'lg:flex-1' : 'w-full'} bg-white rounded-2xl border border-warm-200 p-6 md:p-10 shadow-sm">
+                <div class="prose prose-base md:prose-lg max-w-none font-light leading-relaxed">${page.isi}</div>
+              </article>
+              ${navHtml}
+            </div>
+          </section>
+        `;
+      },
+      async afterRender() {
+        const headerAds = await AdsService.getByPosition('header');
+        const heroAds = await AdsService.getByPosition('hero');
+        const hd = document.getElementById('headerAdContainer');
+        if (headerAds.length > 0 && hd) hd.innerHTML = `<div class="w-full mt-1 mb-2">${AdComponent(headerAds[0])}</div>`;
+        const ha = document.getElementById('heroAdContainer');
+        if (heroAds.length > 0 && ha) ha.innerHTML = AdComponent(heroAds[0]);
+      }
+    };
+
     const NotFoundView = {
       render() {
         setMeta({ title: 'Halaman Tidak Ditemukan — Jelajah Indonesia', description: '404', image: FALLBACK_IMAGE, url: 'https://jelajahindonesia.com/404' });
-        return `<section class="min-h-[70vh] flex items-center justify-center"><div class="text-center"><h1 class="font-heading text-5xl font-extrabold mb-4">404</h1><p class="mb-8">Halaman tidak ditemukan.</p><a href="/" data-link class="px-8 py-3.5 bg-green-600 text-white rounded-full font-semibold">Kembali</a></div></section>`;
+        return `<section class="min-h-[70vh] flex items-center justify-center"><div class="text-center"><h1 class="font-heading text-7xl font-extrabold mb-4 text-gradient">404</h1><p class="text-warm-500 mb-8 font-light">Halaman yang Anda cari tidak ditemukan.</p><a href="/" data-link class="px-8 py-3.5 bg-green-600 text-white rounded-full font-semibold hover:bg-green-700 transition-all">Kembali ke Beranda</a></div></section>`;
       }
     };
 
@@ -662,21 +774,36 @@
         '/event': EventView,
       },
       async navigate(path) {
-        // Bersihkan interval hero dari view sebelumnya
         if (heroInterval) { clearInterval(heroInterval); heroInterval = null; }
 
         const app = document.getElementById('app');
         app.innerHTML = `<div class="flex justify-center py-20"><div class="w-12 h-12 border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div></div>`;
 
         let View = this.routes[path];
+
         if (!View) {
           if (path.startsWith('/artikel/')) {
             const id = path.split('/')[2];
             View = { render: () => ArticleDetailView.render(id), afterRender: () => ArticleDetailView.afterRender() };
           } else {
-            View = NotFoundView;
+            // Cek halaman statis berdasarkan slug
+            const slug = path.replace(/^\/+|\/+$/g, '');
+            if (slug && !slug.includes('/')) {
+              try {
+                const pages = await PageService.getAll();
+                const page = pages.find(p => p.slug === slug);
+                if (page) {
+                  View = {
+                    render: () => PageDetailView.render(page, pages),
+                    afterRender: () => PageDetailView.afterRender()
+                  };
+                }
+              } catch (e) { /* noop */ }
+            }
           }
         }
+
+        if (!View) View = NotFoundView;
 
         try {
           const html = await View.render();
