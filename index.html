@@ -93,7 +93,6 @@
     #backToTop.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
     .filter-chip.active { background: #16a34a; color: white; border-color: #16a34a; }
 
-    /* Animasi Slider Hero */
     .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease-in-out; background-size: cover; background-position: center; }
     .hero-slide.active { opacity: 1; }
   </style>
@@ -101,19 +100,12 @@
 
 <body class="bg-warm-50 text-warm-700 min-h-screen flex flex-col">
 
-  <!-- Navbar -->
   <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 py-4 bg-white/95 backdrop-blur-xl border-b border-warm-200/60 transition-all duration-300">
     <div class="max-w-7xl mx-auto px-6 flex items-center justify-between relative">
-      
-      <!-- LOGO: Di Kiri (Desktop) / Center (Mobile) -->
       <a href="/" data-link class="flex items-center lg:static absolute left-1/2 lg:left-auto -translate-x-1/2 lg:translate-x-0">
         <img src="/assets/logo-navbar.png" alt="Jelajah Indonesia" class="h-10 md:h-12 w-auto" />
       </a>
-
-      <!-- MENU KANAN (Hanya tampil Desktop) & HAMBURGER (Mobile) -->
       <div class="flex items-center justify-end w-full lg:w-auto">
-        
-        <!-- List Menu (Desktop) -->
         <ul class="hidden lg:flex items-center gap-7">
           <li><a href="/" data-link class="nav-item">Beranda</a></li>
           <li><a href="/cerita" data-link class="nav-item">Cerita</a></li>
@@ -122,18 +114,13 @@
           <li><a href="/tips-trip" data-link class="nav-item">Tips & Trip</a></li>
           <li><a href="/event" data-link class="nav-item">Event</a></li>
         </ul>
-
-        <!-- Hamburger Menu (Mobile) -->
         <button id="menuToggle" aria-label="Menu" class="lg:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 z-10 relative ml-auto">
           <span class="menu-line w-6 h-0.5 bg-warm-700 rounded transition-all"></span>
           <span class="menu-line w-6 h-0.5 bg-warm-700 rounded transition-all"></span>
           <span class="menu-line w-6 h-0.5 bg-warm-700 rounded transition-all"></span>
         </button>
       </div>
-
     </div>
-
-    <!-- Mobile Menu Dropdown -->
     <div id="mobileMenu" class="lg:hidden absolute top-full left-0 right-0 bg-white border-b border-warm-200 shadow-xl -translate-y-[200%] transition-transform duration-300 opacity-0 pointer-events-none">
       <ul class="px-6 py-4 space-y-3 text-center">
         <li><a href="/" data-link class="mobile-nav-item">Beranda</a></li>
@@ -152,13 +139,9 @@
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
   </button>
 
-  <!-- Pre-Footer Ad Zone (Iklan Rectangle & Grid) -->
   <section id="footerAdSection" class="bg-warm-50 py-4 border-t border-warm-200 hidden">
     <div class="max-w-7xl mx-auto px-6">
-      
-      <!-- Iklan Rectangle Besar di Atas -->
       <div id="preFooterRect" class="mb-4 max-w-4xl mx-auto"></div>
-
       <div class="text-center mb-4 mt-2">
         <h3 class="text-sm font-bold text-warm-500 uppercase tracking-widest">Sponsor & Mitra</h3>
       </div>
@@ -166,19 +149,16 @@
     </div>
   </section>
 
-  <!-- Footer Putih -->
   <footer class="bg-white text-warm-900 border-t border-warm-200 relative mt-auto">
     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-green-500 via-gold-500 to-red-500"></div>
     <div class="max-w-7xl mx-auto px-6 py-12">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
-        <!-- Brand -->
         <div class="lg:col-span-1 text-center md:text-left">
           <img src="/assets/logo-footer.png" alt="Jelajah Indonesia" class="h-24 w-auto mb-4 mx-auto md:mx-0" />
           <p class="text-sm font-light text-warm-600 leading-relaxed max-w-xs mx-auto md:mx-0">
             Media perjalanan dan gaya hidup yang menginspirasi jutaan pembaca untuk menjelajah Nusantara dengan lebih bermakna.
           </p>
         </div>
-        <!-- Menu -->
         <div class="text-center md:text-left">
           <h4 class="text-black text-sm font-bold uppercase tracking-wider mb-4">Menu</h4>
           <ul class="space-y-3">
@@ -189,7 +169,6 @@
             <li><a href="/event" data-link class="footer-link text-warm-600 hover:text-green-600">Event</a></li>
           </ul>
         </div>
-        <!-- Tentang -->
         <div class="text-center md:text-left">
           <h4 class="text-black text-sm font-bold uppercase tracking-wider mb-4">Tentang</h4>
           <ul class="space-y-3">
@@ -199,7 +178,6 @@
             <li><a href="/syarat" data-link class="footer-link text-warm-600 hover:text-green-600">Syarat & Ketentuan</a></li>
           </ul>
         </div>
-        <!-- Kontak -->
         <div class="text-center md:text-left">
           <h4 class="text-black text-sm font-bold uppercase tracking-wider mb-4">Kontak</h4>
           <ul class="space-y-3">
@@ -217,6 +195,12 @@
 
   <script>
     /* ============================================================
+       CONSTANTS
+       ============================================================ */
+    const FALLBACK_IMAGE = 'https://images.pexels.com/photos/2166553/pexels-photo-2166553.jpeg?auto=compress&cs=tinysrgb&w=800';
+    let heroInterval = null;
+
+    /* ============================================================
        ADS SERVICE & COMPONENTS
        ============================================================ */
     const AdsService = {
@@ -225,11 +209,11 @@
         if (this._cache) return this._cache;
         try {
           const res = await fetch('/data/ads.json');
-          if (!res.ok) return [];
+          if (!res.ok) { this._cache = []; return []; }
           const data = await res.json();
           this._cache = data.filter(a => a.status === 'aktif');
           return this._cache;
-        } catch { return []; }
+        } catch { this._cache = []; return []; }
       },
       async getByPosition(pos) {
         const ads = await this.getAds();
@@ -237,24 +221,24 @@
         return filtered.sort(() => Math.random() - 0.5);
       }
     };
-            const AdComponent = (ad, variant = 'horizontal') => {
+
+    const AdComponent = (ad, variant = 'horizontal') => {
       if (!ad) return '';
-      const isPortrait = variant === 'portrait';
       return `
         <div class="ad-container my-2 w-full">
           <a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener sponsored" class="block w-full rounded-none md:rounded-xl overflow-hidden shadow-sm bg-white hover:opacity-90 transition-opacity">
-            <img src="${escapeHtml(ad.gambar)}" alt="${escapeHtml(ad.judul)}" class="w-full h-auto object-cover" />
+            <img src="${escapeHtml(ad.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(ad.judul)}" class="w-full h-auto object-cover" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
           </a>
         </div>
       `;
     };
-    
+
     const VideoAdComponent = (ad, variant = 'horizontal') => {
       if (!ad) return '';
       let videoUrl = ad.gambar;
       if (videoUrl.includes('youtube.com/watch')) videoUrl = videoUrl.replace('watch?v=', 'embed/');
       const isVertical = variant === 'vertical';
-      const aspect = isVertical ? 'aspect-[9/16]' : 'aspect-video'; 
+      const aspect = isVertical ? 'aspect-[9/16]' : 'aspect-video';
       return `
         <div class="ad-container my-2">
           <div class="rounded-xl overflow-hidden shadow-sm bg-black relative ${aspect}">
@@ -271,7 +255,7 @@
           <div class="grid grid-cols-2 gap-3">
             ${ads.map(ad => `
               <a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener sponsored" class="block rounded-lg overflow-hidden border border-warm-200 shadow-sm bg-white aspect-square hover:opacity-90 transition-opacity">
-                <img src="${escapeHtml(ad.gambar)}" alt="${escapeHtml(ad.judul)}" class="w-full h-full object-cover" />
+                <img src="${escapeHtml(ad.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(ad.judul)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
               </a>
             `).join('')}
           </div>
@@ -280,7 +264,7 @@
     };
 
     /* ============================================================
-       DATA SERVICE (Artikel)
+       DATA SERVICE
        ============================================================ */
     const DataService = {
       _cache: { index: null, posts: {}, hero: null },
@@ -293,14 +277,14 @@
         return data;
       },
       async getHero() {
-        if (this._cache.hero) return this._cache.hero;
+        if (this._cache.hero !== null) return this._cache.hero;
         try {
           const res = await fetch('/data/hero.json?t=' + new Date().getTime());
-          if (!res.ok) return [];
+          if (!res.ok) { this._cache.hero = []; return this._cache.hero; }
           const data = await res.json();
           this._cache.hero = data.filter(h => h.status === 'aktif').sort((a,b) => a.urutan - b.urutan).slice(0, 5);
           return this._cache.hero;
-        } catch { return []; }
+        } catch { this._cache.hero = []; return this._cache.hero; }
       },
       async getByType(tipe) {
         const all = await this.getIndex();
@@ -326,10 +310,19 @@
     /* ============================================================
        HELPERS
        ============================================================ */
+    const BULAN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+
+    // Timezone-safe: date-only string (YYYY-MM-DD) diparse manual
     const formatDate = (iso) => {
-      const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+      if (!iso) return '-';
+      const s = String(iso);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        const [y, m, d] = s.split('-').map(Number);
+        return `${d} ${BULAN[m - 1]} ${y}`;
+      }
       const d = new Date(iso);
-      return `${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+      if (isNaN(d.getTime())) return '-';
+      return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
     };
 
     const escapeHtml = (str = '') => String(str)
@@ -337,18 +330,23 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
     const getReadingTime = (post) => {
-      const text = (post.isi || '').replace(/<[^>]+>/g, ' ');
-      const words = text.trim().split(/\s+/).length;
+      const text = ((post && post.isi) || '').replace(/<[^>]+>/g, ' ');
+      const words = text.trim().split(/\s+/).filter(Boolean).length;
       return `${Math.max(1, Math.ceil(words / 200))} min baca`;
     };
 
     const setMeta = ({ title, description, image, url }) => {
+      const img = image || FALLBACK_IMAGE;
       document.title = title;
-      document.getElementById('metaDescription').setAttribute('content', description);
-      document.getElementById('ogTitle').setAttribute('content', title);
-      document.getElementById('ogDescription').setAttribute('content', description);
-      document.getElementById('ogImage').setAttribute('content', image);
-      document.getElementById('ogUrl').setAttribute('content', url);
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.setAttribute('content', val); };
+      set('metaDescription', description);
+      set('ogTitle', title);
+      set('ogDescription', description);
+      set('ogImage', img);
+      set('ogUrl', url);
+      set('twTitle', title);
+      set('twDescription', description);
+      set('twImage', img);
     };
 
     window.shareTo = (platform, title, url) => {
@@ -366,12 +364,12 @@
     };
 
     /* ============================================================
-       COMPONENTS (Kartu Artikel)
+       COMPONENTS
        ============================================================ */
     const CardComponent = (post) => `
       <article class="group bg-white rounded-2xl overflow-hidden border border-warm-200 shadow-sm hover:shadow-2xl hover:-translate-y-2 hover:border-green-200 transition-all duration-300 flex flex-col">
-        <a href="/artikel/${post.id}" data-link class="block relative h-56 overflow-hidden">
-          <img src="${escapeHtml(post.gambar)}" alt="${escapeHtml(post.judul)}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+        <a href="/artikel/${post.id}" data-link class="block relative h-56 overflow-hidden bg-warm-100">
+          <img src="${escapeHtml(post.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(post.judul)}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
         </a>
         <div class="p-6 flex flex-col flex-1">
           <div class="flex items-center gap-2 text-xs text-warm-400 mb-3 flex-wrap">
@@ -389,7 +387,7 @@
     `;
 
     const ListHeaderComponent = (title, description, accent = 'green') => `
-      <section class="relative py-16 md:py-20 bg-gradient-to-br from-${accent === 'red' ? 'red-600 to-red-800' : 'green-600 to-green-800'} overflow-hidden">
+      <section class="relative py-16 md:py-20 bg-gradient-to-br ${accent === 'red' ? 'from-red-600 to-red-800' : 'from-green-600 to-green-800'} overflow-hidden">
         <div class="relative max-w-7xl mx-auto px-6 text-center">
           <h1 class="font-heading text-4xl md:text-6xl font-extrabold text-white mb-4">${title}</h1>
           <p class="text-lg text-white/85 font-light max-w-2xl mx-auto">${description}</p>
@@ -409,25 +407,30 @@
       async render() {
         const latest = await DataService.getLatest(6);
         const heroSlides = await DataService.getHero();
-        
-        setMeta({ title: 'Jelajah Indonesia — Travel', description: 'Media perjalanan.', image: 'https://images.pexels.com/photos/2166553/pexels-photo-2166553.jpeg', url: 'https://jelajahindonesia.com/' });
-        
+
+        setMeta({
+          title: 'Jelajah Indonesia — Travel',
+          description: 'Media perjalanan dan gaya hidup Nusantara.',
+          image: FALLBACK_IMAGE,
+          url: 'https://jelajahindonesia.com/'
+        });
+
         let slidesHtml = '';
         if (heroSlides.length > 0) {
           slidesHtml = heroSlides.map((s, i) => `
-            <div class="hero-slide ${i === 0 ? 'active' : ''}" style="background-image: url('${escapeHtml(s.gambar)}');"></div>
+            <div class="hero-slide ${i === 0 ? 'active' : ''}" style="background-image: url('${escapeHtml(s.gambar || FALLBACK_IMAGE)}');"></div>
           `).join('');
         } else {
-          slidesHtml = `<div class="hero-slide active" style="background-image: url('https://images.pexels.com/photos/2166553/pexels-photo-2166553.jpeg?auto=compress&cs=tinysrgb&w=1920');"></div>`;
+          slidesHtml = `<div class="hero-slide active" style="background-image: url('${FALLBACK_IMAGE}');"></div>`;
         }
 
         return `
           <div id="headerAdContainer"></div>
-          
+
           <section class="relative h-[70vh] md:h-[85vh] w-full overflow-hidden bg-black">
             <div class="absolute inset-0" id="heroSliderContainer">${slidesHtml}</div>
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-            
+
             <div class="absolute bottom-0 left-0 w-full p-6 md:p-12 z-10">
               <div class="max-w-3xl animate-hero-fade">
                 <h1 id="heroTitle" class="text-xl md:text-3xl font-bold text-white mb-1 drop-shadow-lg leading-tight">Memuat...</h1>
@@ -435,9 +438,9 @@
               </div>
             </div>
           </section>
-          
+
           <div id="heroAdContainer" class="max-w-5xl mx-auto px-6 mt-2 relative z-20"></div>
-          
+
           <section class="py-10 bg-warm-50">
             <div class="max-w-7xl mx-auto px-6">
               <div class="text-center mb-10">
@@ -457,25 +460,29 @@
         const slides = document.querySelectorAll('.hero-slide');
         const titleEl = document.getElementById('heroTitle');
         const descEl = document.getElementById('heroDesc');
-        const heroData = await DataService.getHero(); 
+        const heroData = await DataService.getHero();
 
         if (slides.length > 0 && titleEl && descEl) {
           let currentSlide = 0;
           const updateText = (index) => {
-            if(heroData[index]) {
+            if (heroData[index]) {
               titleEl.textContent = heroData[index].judul || '';
               descEl.textContent = heroData[index].keterangan || '';
+            } else {
+              titleEl.textContent = 'Jelajah Indonesia';
+              descEl.textContent = 'Media perjalanan dan gaya hidup Nusantara.';
             }
           };
-          updateText(0); 
+          updateText(0);
 
+          if (heroInterval) clearInterval(heroInterval);
           if (slides.length > 1) {
-            setInterval(() => {
+            heroInterval = setInterval(() => {
               slides[currentSlide].classList.remove('active');
               currentSlide = (currentSlide + 1) % slides.length;
               slides[currentSlide].classList.add('active');
-              updateText(currentSlide); 
-            }, 6000); 
+              updateText(currentSlide);
+            }, 6000);
           }
         }
 
@@ -483,18 +490,22 @@
         const heroAds = await AdsService.getByPosition('hero');
         const feed1Ads = await AdsService.getByPosition('feed-1');
         const feed2Ads = await AdsService.getByPosition('feed-2');
-        
-        if (headerAds.length > 0) document.getElementById('headerAdContainer').innerHTML = `<div class="w-full mt-1 mb-2">${AdComponent(headerAds[0])}</div>`;
-        if (heroAds.length > 0) document.getElementById('heroAdContainer').innerHTML = AdComponent(heroAds[0]);
-        if (feed1Ads.length > 0) document.getElementById('feed1AdContainer').innerHTML = AdComponent(feed1Ads[0]);
-        if (feed2Ads.length > 0) document.getElementById('feed2AdContainer').innerHTML = AdComponent(feed2Ads[0]);
+
+        const hd = document.getElementById('headerAdContainer');
+        if (headerAds.length > 0 && hd) hd.innerHTML = `<div class="w-full mt-1 mb-2">${AdComponent(headerAds[0])}</div>`;
+        const ha = document.getElementById('heroAdContainer');
+        if (heroAds.length > 0 && ha) ha.innerHTML = AdComponent(heroAds[0]);
+        const f1 = document.getElementById('feed1AdContainer');
+        if (feed1Ads.length > 0 && f1) f1.innerHTML = AdComponent(feed1Ads[0]);
+        const f2 = document.getElementById('feed2AdContainer');
+        if (feed2Ads.length > 0 && f2) f2.innerHTML = AdComponent(feed2Ads[0]);
       }
     };
 
     const createListView = (tipe, title, description, accent) => ({
       async render() {
         const articles = await DataService.getByType(tipe);
-        setMeta({ title: `${title} — Jelajah Indonesia`, description, image: 'https://images.pexels.com/photos/2166553/pexels-photo-2166553.jpeg', url: `https://jelajahindonesia.com/${tipe}` });
+        setMeta({ title: `${title} — Jelajah Indonesia`, description, image: FALLBACK_IMAGE, url: `https://jelajahindonesia.com/${tipe}` });
         return `
           <div id="headerAdContainer"></div>
           ${ListHeaderComponent(title, description, accent)}
@@ -509,8 +520,10 @@
       async afterRender() {
         const headerAds = await AdsService.getByPosition('header');
         const feed1Ads = await AdsService.getByPosition('feed-1');
-        if (headerAds.length > 0) document.getElementById('headerAdContainer').innerHTML = `<div class="w-full mt-1 mb-2">${AdComponent(headerAds[0])}</div>`;
-        if (feed1Ads.length > 0) document.getElementById('listFeedAd1').innerHTML = AdComponent(feed1Ads[0]);
+        const hd = document.getElementById('headerAdContainer');
+        if (headerAds.length > 0 && hd) hd.innerHTML = `<div class="w-full mt-1 mb-2">${AdComponent(headerAds[0])}</div>`;
+        const lf = document.getElementById('listFeedAd1');
+        if (feed1Ads.length > 0 && lf) lf.innerHTML = AdComponent(feed1Ads[0]);
       }
     });
 
@@ -528,32 +541,30 @@
         const backPath = post.tipe === 'cerita' ? '/cerita' : post.tipe === 'gaya-hidup' ? '/gaya-hidup' : post.tipe === 'akomodasi' ? '/akomodasi' : post.tipe === 'newsedu' ? '/tips-trip' : post.tipe === 'event' ? '/event' : '/';
         const backLabel = post.tipe === 'cerita' ? 'Cerita' : post.tipe === 'gaya-hidup' ? 'Gaya Hidup' : post.tipe === 'akomodasi' ? 'Akomodasi' : post.tipe === 'newsedu' ? 'Tips & Trip' : post.tipe === 'event' ? 'Event' : 'Beranda';
         const currentUrl = `https://jelajahindonesia.com/artikel/${post.id}`;
-        
-        setMeta({ title: `${post.judul} — Jelajah Indonesia`, description: post.ringkasan, image: post.gambar, url: currentUrl });
-        
+
+        setMeta({ title: `${post.judul} — Jelajah Indonesia`, description: post.ringkasan, image: post.gambar || FALLBACK_IMAGE, url: currentUrl });
+
         return `
           <div id="headerAdContainer"></div>
 
           <div class="max-w-6xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
             <article class="lg:col-span-8">
               <nav class="flex items-center gap-2 text-sm text-warm-400 mb-6 flex-wrap">
                 <a href="/" data-link class="hover:text-green-600">Beranda</a> <span>/</span>
                 <a href="${backPath}" data-link class="hover:text-green-600">${backLabel}</a> <span>/</span>
                 <span class="text-warm-600 font-medium truncate max-w-[200px]">${escapeHtml(post.judul)}</span>
               </nav>
-              
+
               <h1 class="font-heading text-2xl md:text-4xl font-extrabold mb-3 leading-tight">${escapeHtml(post.judul)}</h1>
               <div class="flex items-center gap-2 text-xs text-warm-400 mb-4 flex-wrap">
                 <span>${formatDate(post.tanggal)}</span> • <span>${getReadingTime(post)}</span> • <span class="font-semibold text-warm-600">${escapeHtml(post.penulis)}</span>
               </div>
-              
+
               <div class="mb-4">
-                <img src="${escapeHtml(post.gambar)}" alt="${escapeHtml(post.judul)}" class="w-full h-auto max-h-[500px] object-cover rounded-xl mb-1" referrerpolicy="no-referrer" />
+                <img src="${escapeHtml(post.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(post.judul)}" class="w-full h-auto max-h-[500px] object-cover rounded-xl mb-1" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
                 <p class="text-[10px] text-warm-400 text-center italic">Foto: ${escapeHtml(post.judul)} (Dok. Jelajah Indonesia)</p>
               </div>
-              
-              <!-- Icon Share -->
+
               <div class="flex items-center gap-2 mb-2 pb-2 border-b border-warm-200">
                 <span class="text-xs text-warm-500 font-medium mr-1">Bagikan:</span>
                 <button onclick="shareTo('whatsapp','${escapeHtml(post.judul)}','${currentUrl}')" class="w-9 h-9 flex items-center justify-center bg-[#25D366] text-white rounded-lg hover:scale-105 transition-transform shadow-sm"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></button>
@@ -561,9 +572,9 @@
                 <button onclick="alert('Fitur Instagram segera hadir!')" class="w-9 h-9 flex items-center justify-center bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white rounded-lg hover:scale-105 transition-transform shadow-sm"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></button>
                 <button onclick="shareTo('copy','','${currentUrl}')" class="w-9 h-9 flex items-center justify-center bg-warm-600 text-white rounded-lg hover:scale-105 transition-transform shadow-sm"><svg class="w-3.5 h-3.5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
               </div>
-              
+
               <div class="prose prose-base md:prose-lg max-w-none font-light leading-relaxed">${post.isi}</div>
-              
+
               <div class="block lg:hidden mt-8 border-t border-warm-200 pt-4 space-y-3" id="mobileBottomAds"></div>
 
               ${related.length > 0 ? `
@@ -591,19 +602,23 @@
         const inArticleAds = await AdsService.getByPosition('in-article');
         const videoInArticleAds = await AdsService.getByPosition('video-in-article');
         const videoSidebarAds = await AdsService.getByPosition('video-sidebar');
-        
-        if (headerAds.length > 0) document.getElementById('headerAdContainer').innerHTML = `<div class="w-full mt-1 mb-2">${AdComponent(headerAds[0])}</div>`;
-        
-        if (sidebarAds.length > 0) document.getElementById('sidebarSingleContainer').innerHTML = `<div class="sticky top-24">${sidebarAds.slice(0, 1).map(ad => AdComponent(ad, 'portrait')).join('')}</div>`;
-        if (videoSidebarAds.length > 0) document.getElementById('sidebarVideoContainer').innerHTML = VideoAdComponent(videoSidebarAds[0], 'vertical');
-        if (gridAds.length > 0) document.getElementById('sidebarGridContainer').innerHTML = AdGridComponent(gridAds.slice(0, 4));
+
+        const hd = document.getElementById('headerAdContainer');
+        if (headerAds.length > 0 && hd) hd.innerHTML = `<div class="w-full mt-1 mb-2">${AdComponent(headerAds[0])}</div>`;
+
+        const ssc = document.getElementById('sidebarSingleContainer');
+        if (sidebarAds.length > 0 && ssc) ssc.innerHTML = sidebarAds.slice(0, 1).map(ad => AdComponent(ad, 'portrait')).join('');
+        const svc = document.getElementById('sidebarVideoContainer');
+        if (videoSidebarAds.length > 0 && svc) svc.innerHTML = VideoAdComponent(videoSidebarAds[0], 'vertical');
+        const sgc = document.getElementById('sidebarGridContainer');
+        if (gridAds.length > 0 && sgc) sgc.innerHTML = AdGridComponent(gridAds.slice(0, 4));
 
         const mobileBottomAds = document.getElementById('mobileBottomAds');
         if (mobileBottomAds) {
           mobileBottomAds.innerHTML = '';
-          if (sidebarAds.length > 0) { const sbDiv = document.createElement('div'); sbDiv.innerHTML = sidebarAds.slice(0, 1).map(ad => AdComponent(ad, 'portrait')).join(''); mobileBottomAds.appendChild(sbDiv); }
-          if (videoSidebarAds.length > 0) { const vidDiv = document.createElement('div'); vidDiv.innerHTML = VideoAdComponent(videoSidebarAds[0], 'horizontal'); mobileBottomAds.appendChild(vidDiv); }
-          if (gridAds.length > 0) { const gridDiv = document.createElement('div'); gridDiv.innerHTML = AdGridComponent(gridAds.slice(0, 4)); mobileBottomAds.appendChild(gridDiv); }
+          if (sidebarAds.length > 0) { const d = document.createElement('div'); d.innerHTML = sidebarAds.slice(0, 1).map(ad => AdComponent(ad, 'portrait')).join(''); mobileBottomAds.appendChild(d); }
+          if (videoSidebarAds.length > 0) { const d = document.createElement('div'); d.innerHTML = VideoAdComponent(videoSidebarAds[0], 'horizontal'); mobileBottomAds.appendChild(d); }
+          if (gridAds.length > 0) { const d = document.createElement('div'); d.innerHTML = AdGridComponent(gridAds.slice(0, 4)); mobileBottomAds.appendChild(d); }
           if (sidebarAds.length === 0 && videoSidebarAds.length === 0 && gridAds.length === 0) mobileBottomAds.style.display = 'none';
         }
 
@@ -612,8 +627,16 @@
           const children = Array.from(prose.children);
           const targetIndex = Math.min(2, children.length - 1);
           if (children[targetIndex]) {
-            if (videoInArticleAds.length > 0) { const vidDiv = document.createElement('div'); vidDiv.innerHTML = VideoAdComponent(videoInArticleAds[0], 'horizontal'); children[targetIndex].insertAdjacentElement('afterend', vidDiv); }
-            if (inArticleAds.length > 0) { const adDiv = document.createElement('div'); adDiv.innerHTML = AdComponent(inArticleAds[0]); children[targetIndex].insertAdjacentElement('afterend', adDiv); }
+            if (videoInArticleAds.length > 0) {
+              const d = document.createElement('div');
+              d.innerHTML = VideoAdComponent(videoInArticleAds[0], 'horizontal');
+              children[targetIndex].insertAdjacentElement('afterend', d);
+            }
+            if (inArticleAds.length > 0) {
+              const d = document.createElement('div');
+              d.innerHTML = AdComponent(inArticleAds[0]);
+              children[targetIndex].insertAdjacentElement('afterend', d);
+            }
           }
         }
       }
@@ -621,7 +644,7 @@
 
     const NotFoundView = {
       render() {
-        setMeta({ title: 'Halaman Tidak Ditemukan — Jelajah Indonesia', description: '404', image: '', url: 'https://jelajahindonesia.com/404' });
+        setMeta({ title: 'Halaman Tidak Ditemukan — Jelajah Indonesia', description: '404', image: FALLBACK_IMAGE, url: 'https://jelajahindonesia.com/404' });
         return `<section class="min-h-[70vh] flex items-center justify-center"><div class="text-center"><h1 class="font-heading text-5xl font-extrabold mb-4">404</h1><p class="mb-8">Halaman tidak ditemukan.</p><a href="/" data-link class="px-8 py-3.5 bg-green-600 text-white rounded-full font-semibold">Kembali</a></div></section>`;
       }
     };
@@ -631,21 +654,21 @@
        ============================================================ */
     const Router = {
       routes: {
-        '/': HomeView, 
-        '/cerita': CeritaView, 
-        '/gaya-hidup': GayaHidupView, 
-        '/akomodasi': AkomodasiView, 
+        '/': HomeView,
+        '/cerita': CeritaView,
+        '/gaya-hidup': GayaHidupView,
+        '/akomodasi': AkomodasiView,
         '/tips-trip': TipsTripView,
         '/event': EventView,
       },
       async navigate(path) {
+        // Bersihkan interval hero dari view sebelumnya
+        if (heroInterval) { clearInterval(heroInterval); heroInterval = null; }
+
         const app = document.getElementById('app');
         app.innerHTML = `<div class="flex justify-center py-20"><div class="w-12 h-12 border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div></div>`;
 
-        const url = new URL(window.location.href);
-        const searchQuery = url.searchParams.get('q');
         let View = this.routes[path];
-
         if (!View) {
           if (path.startsWith('/artikel/')) {
             const id = path.split('/')[2];
@@ -660,13 +683,9 @@
           app.innerHTML = html;
           window.scrollTo({ top: 0, behavior: 'instant' });
           this.updateActiveNav(path);
-          
-          if (typeof View.afterRender === 'function') {
-            await View.afterRender();
-          }
-          
+          if (typeof View.afterRender === 'function') await View.afterRender();
           await renderStickyAd();
-          await renderFooterAds(); 
+          await renderFooterAds();
         } catch (err) {
           app.innerHTML = `<div class="text-center py-20"><h2>Terjadi Kesalahan</h2><p>${escapeHtml(err.message)}</p></div>`;
         }
@@ -682,7 +701,7 @@
     };
 
     /* ============================================================
-       GLOBAL ADS (STICKY & FOOTER)
+       GLOBAL ADS
        ============================================================ */
     async function renderStickyAd() {
       const oldSticky = document.getElementById('global-mobile-sticky');
@@ -697,58 +716,42 @@
         stickyDiv.innerHTML = `
           <button onclick="this.parentElement.remove()" class="absolute -top-3 right-2 bg-warm-800 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center shadow-md">✕</button>
           <a href="${escapeHtml(stickyAds[0].link)}" target="_blank" rel="noopener sponsored" class="block w-full h-12">
-            <img src="${escapeHtml(stickyAds[0].gambar)}" alt="Iklan" class="w-full h-full object-contain mx-auto" />
+            <img src="${escapeHtml(stickyAds[0].gambar || FALLBACK_IMAGE)}" alt="Iklan" class="w-full h-full object-contain mx-auto" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
           </a>
         `;
         document.body.appendChild(stickyDiv);
       }
     }
 
-        async function renderFooterAds() {
+    async function renderFooterAds() {
       const section = document.getElementById('footerAdSection');
       const grid = document.getElementById('footerAdGrid');
       const rect = document.getElementById('preFooterRect');
       if (!section || !grid) return;
 
       const footerAds = await AdsService.getByPosition('footer-grid');
-      const rectAds = await AdsService.getByPosition('footer-rect'); 
-      
-      // 1. Render Iklan Rectangle Besar
-      if (rect) {
-        if (rectAds.length > 0) {
-          rect.innerHTML = AdComponent(rectAds[0]);
-        } else {
-          rect.innerHTML = ''; // Kosongkan jika tidak ada iklan
-        }
-      }
+      const rectAds = await AdsService.getByPosition('footer-rect');
 
-      // 2. Render Grid Iklan
+      if (rect) rect.innerHTML = rectAds.length > 0 ? AdComponent(rectAds[0]) : '';
+
       if (grid) {
-        if (footerAds.length > 0) {
-          grid.innerHTML = footerAds.slice(0, 4).map(ad => `
-            <a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener sponsored" class="block rounded-xl overflow-hidden border border-warm-200 hover:border-green-400 transition-colors shadow-sm bg-white aspect-square">
-              <img src="${escapeHtml(ad.gambar)}" alt="${escapeHtml(ad.judul)}" class="w-full h-full object-cover" />
-            </a>
-          `).join('');
-        } else {
-          grid.innerHTML = ''; 
-        }
+        grid.innerHTML = footerAds.length > 0 ? footerAds.slice(0, 4).map(ad => `
+          <a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener sponsored" class="block rounded-xl overflow-hidden border border-warm-200 hover:border-green-400 transition-colors shadow-sm bg-white aspect-square">
+            <img src="${escapeHtml(ad.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(ad.judul)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
+          </a>
+        `).join('') : '';
       }
 
-      // 3. Tampilkan/Sembunyikan Section secara keseluruhan
-      // Section hanya disembunyikan jika KEDUA jenis iklan kosong
-      if (rectAds.length > 0 || footerAds.length > 0) {
-        section.classList.remove('hidden');
-      } else {
-        section.classList.add('hidden');
-      }
+      if (rectAds.length > 0 || footerAds.length > 0) section.classList.remove('hidden');
+      else section.classList.add('hidden');
     }
+
     /* ============================================================
        INIT
        ============================================================ */
     document.addEventListener('DOMContentLoaded', () => {
       Router.navigate(window.location.pathname);
-      
+
       document.addEventListener('click', (e) => {
         const link = e.target.closest('[data-link]');
         if (!link) return;
@@ -763,7 +766,7 @@
       });
 
       window.addEventListener('popstate', () => Router.navigate(window.location.pathname));
-      
+
       document.getElementById('menuToggle').addEventListener('click', () => {
         document.getElementById('menuToggle').classList.toggle('open');
         document.getElementById('mobileMenu').classList.toggle('open');
