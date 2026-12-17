@@ -38,5 +38,15 @@
     "createdAt": "2026-12-17T02:43:04.133Z",
     "updatedAt": "2026-12-17T02:46:01.328Z",
     "id": "page-1797475384399"
+  },
+  {
+    "slug": "kontak",
+    "judul": "Kontak",
+    "isi": "<p>Email : jelajahindonesia@gmail.com</p><p>No Telepon : 087821612010</p>",
+    "urutan": 5,
+    "status": "aktif",
+    "createdAt": "2026-12-17T02:49:25.288Z",
+    "updatedAt": "2026-12-17T02:49:25.288Z",
+    "id": "page-1797475765573"
   }
 ]
