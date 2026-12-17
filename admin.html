@@ -171,6 +171,30 @@
             </select>
           </div>
         </div>
+
+        <!-- FITUR BARU: Info Kontak Footer -->
+        <div class="p-4 bg-warm-50 rounded-xl border border-warm-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <label class="text-sm font-semibold text-warm-700">📞 Info Kontak Footer (Opsional)</label>
+            <span class="text-xs text-warm-400">Khusus halaman dengan slug <code class="bg-warm-200 px-1 rounded">kontak</code></span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">Email</label>
+              <input type="text" id="pageKontakEmail" placeholder="halo@jelajahindonesia.id" class="w-full px-3 py-2 bg-white border border-warm-200 rounded-lg text-sm outline-none focus:border-green-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Telepon</label>
+              <input type="text" id="pageKontakTelepon" placeholder="+62 21 1234 5678" class="w-full px-3 py-2 bg-white border border-warm-200 rounded-lg text-sm outline-none focus:border-green-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Alamat / Lokasi</label>
+              <input type="text" id="pageKontakAlamat" placeholder="Jakarta, Indonesia" class="w-full px-3 py-2 bg-white border border-warm-200 rounded-lg text-sm outline-none focus:border-green-500" />
+            </div>
+          </div>
+          <p class="text-xs text-warm-400">Jika dikosongkan, sistem akan mencoba mengambil email/telepon/alamat dari isi halaman kontak.</p>
+        </div>
+
         <div>
           <label class="block text-sm font-medium mb-2">Isi Halaman *</label>
           <div id="pageEditorContainer" class="bg-white rounded-xl"><div id="pageEditor"></div></div>
@@ -364,7 +388,7 @@
       'footer-grid':'Ukuran: 300x250px (4 kotak). Tampil sebagai sponsor & mitra.'
     };
 
-    // ===== 4 HALAMAN DEFAULT =====
+    // ===== 5 HALAMAN DEFAULT (termasuk Kontak) =====
     const DEFAULT_PAGES = [
       {
         slug: 'tentang', judul: 'Tentang Kami', urutan: 1, status: 'aktif',
@@ -381,6 +405,13 @@
       {
         slug: 'syarat', judul: 'Syarat & Ketentuan', urutan: 4, status: 'aktif',
         isi: `<h2>Syarat & Ketentuan</h2><p>Terakhir diperbarui: 1 Januari 2026</p><p>Dengan mengakses dan menggunakan Jelajah Indonesia, Anda menyetujui syarat dan ketentuan berikut.</p><h3>Penggunaan Konten</h3><p>Seluruh konten di situs ini dilindungi hak cipta. Anda dapat mengutip sebagian konten dengan menyebutkan sumber secara jelas. Penggunaan komersial tanpa izin tertulis dilarang.</p><h3>Kontribusi Pengguna</h3><p>Jika Anda mengirimkan konten (komentar, foto, artikel tamu), Anda menyatakan memiliki hak atas konten tersebut dan memberi kami lisensi untuk mempublikasikannya.</p><h3>Batasan Tanggung Jawab</h3><p>Informasi di situs ini disajikan "sebagaimana adanya". Kami tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi tersebut.</p><h3>Perubahan</h3><p>Kami dapat mengubah syarat dan ketentuan ini sewaktu-waktu. Perubahan berlaku segera setelah dipublikasikan di halaman ini.</p><h3>Hukum yang Berlaku</h3><p>Syarat ini diatur oleh hukum Republik Indonesia.</p><h3>Kontak</h3><p>Pertanyaan tentang syarat dan ketentuan dapat dikirim ke <a href="mailto:halo@jelajahindonesia.id">halo@jelajahindonesia.id</a>.</p>`
+      },
+      {
+        slug: 'kontak', judul: 'Kontak', urutan: 5, status: 'aktif',
+        kontakEmail: 'halo@jelajahindonesia.id',
+        kontakTelepon: '+62 21 1234 5678',
+        kontakAlamat: 'Jakarta, Indonesia',
+        isi: `<h2>Hubungi Kami</h2><p>Kami senang mendengar dari Anda. Kirimkan pertanyaan, saran, atau kerja sama melalui kontak di bawah ini:</p><ul><li><strong>Email:</strong> <a href="mailto:halo@jelajahindonesia.id">halo@jelajahindonesia.id</a></li><li><strong>Telepon:</strong> +62 21 1234 5678</li><li><strong>Alamat:</strong> Jakarta, Indonesia</li></ul><p>Tim kami akan merespons dalam 1x24 jam kerja.</p>`
       }
     ];
 
@@ -542,8 +573,8 @@
           <div class="p-12 text-center">
             <div class="text-6xl mb-4">📄</div>
             <p class="text-warm-500 mb-4">Belum ada halaman.</p>
-            <button onclick="seedDefaultPages()" class="px-5 py-2.5 bg-blue-500 text-white rounded-xl font-semibold hover:bg-blue-600 transition-all">📥 Buat 4 Halaman Default</button>
-            <p class="text-xs text-warm-400 mt-3">Klik untuk membuat: Tentang Kami, Tim Redaksi, Kebijakan Privasi, Syarat & Ketentuan.</p>
+            <button onclick="seedDefaultPages()" class="px-5 py-2.5 bg-blue-500 text-white rounded-xl font-semibold hover:bg-blue-600 transition-all">📥 Buat 5 Halaman Default</button>
+            <p class="text-xs text-warm-400 mt-3">Klik untuk membuat: Tentang Kami, Tim Redaksi, Kebijakan Privasi, Syarat & Ketentuan, Kontak.</p>
           </div>
         `;
       }
@@ -557,7 +588,10 @@
             <tbody>
               ${sorted.map(p => `
                 <tr class="border-b border-warm-100 hover:bg-warm-50">
-                  <td class="p-4"><div class="font-bold text-warm-800">${escapeHtml(p.judul)}</div></td>
+                  <td class="p-4">
+                    <div class="font-bold text-warm-800">${escapeHtml(p.judul)}</div>
+                    ${p.slug === 'kontak' ? '<div class="text-[10px] text-green-600 font-bold mt-1">📞 Sinkron ke Footer Kontak</div>' : ''}
+                  </td>
                   <td class="p-4"><code class="px-2 py-1 bg-warm-100 text-warm-700 text-xs rounded">/${escapeHtml(p.slug)}</code></td>
                   <td class="p-4 font-bold text-warm-500">${p.urutan || '-'}</td>
                   <td class="p-4">${p.status === 'aktif' ? '<span class="text-green-600 font-bold text-xs">✓ Aktif</span>' : '<span class="text-warm-400 font-bold text-xs">◐ Nonaktif</span>'}</td>
@@ -579,6 +613,7 @@
               <div>
                 <div class="font-bold text-warm-800">${escapeHtml(p.judul)}</div>
                 <div class="text-xs text-warm-400 mt-1"><code class="bg-warm-100 px-1 rounded">/${escapeHtml(p.slug)}</code> • Urutan ${p.urutan || '-'}</div>
+                ${p.slug === 'kontak' ? '<div class="text-[10px] text-green-600 font-bold mt-1">📞 Sinkron ke Footer Kontak</div>' : ''}
               </div>
               <div class="flex items-center justify-between">
                 <div>${p.status === 'aktif' ? '<span class="text-green-600 font-bold text-[10px] bg-green-50 px-2 py-1 rounded">✓ Aktif</span>' : '<span class="text-warm-400 font-bold text-[10px] bg-warm-100 px-2 py-1 rounded">◐ Nonaktif</span>'}</div>
@@ -598,7 +633,7 @@
 
     // ===== SEED DEFAULT PAGES =====
     async function seedDefaultPages() {
-      if (!confirm('Buat 4 halaman default (Tentang Kami, Tim Redaksi, Kebijakan Privasi, Syarat & Ketentuan)?\n\nHalaman dengan slug yang sama tidak akan ditimpa.')) return;
+      if (!confirm('Buat 5 halaman default (Tentang Kami, Tim Redaksi, Kebijakan Privasi, Syarat & Ketentuan, Kontak)?\n\nHalaman dengan slug yang sama tidak akan ditimpa.')) return;
       try {
         const res = await api.getPages();
         const existing = (res.data || []).map(p => p.slug);
@@ -812,6 +847,9 @@
       document.getElementById('pageId').value = '';
       document.getElementById('pageUrutan').value = (allPages.length + 1);
       document.getElementById('pageSlug').dataset.touched = '';
+      document.getElementById('pageKontakEmail').value = '';
+      document.getElementById('pageKontakTelepon').value = '';
+      document.getElementById('pageKontakAlamat').value = '';
       document.getElementById('pageModalTitle').textContent = 'Tambah Halaman';
       document.getElementById('pageFormError').classList.add('hidden');
       initPageQuill(); pageQuill.root.innerHTML = '';
@@ -826,6 +864,9 @@
       document.getElementById('pageSlug').dataset.touched = 'true';
       document.getElementById('pageUrutan').value = p.urutan || 1;
       document.getElementById('pageStatus').value = p.status || 'aktif';
+      document.getElementById('pageKontakEmail').value = p.kontakEmail || '';
+      document.getElementById('pageKontakTelepon').value = p.kontakTelepon || '';
+      document.getElementById('pageKontakAlamat').value = p.kontakAlamat || '';
       document.getElementById('pageModalTitle').textContent = 'Edit Halaman';
       document.getElementById('pageFormError').classList.add('hidden');
       initPageQuill(); pageQuill.root.innerHTML = p.isi || '';
@@ -926,6 +967,9 @@
         isi: pageQuill.root.innerHTML,
         urutan: parseInt(document.getElementById('pageUrutan').value),
         status: document.getElementById('pageStatus').value,
+        kontakEmail: document.getElementById('pageKontakEmail').value.trim(),
+        kontakTelepon: document.getElementById('pageKontakTelepon').value.trim(),
+        kontakAlamat: document.getElementById('pageKontakAlamat').value.trim(),
       };
       const btn = document.getElementById('pageSaveBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
