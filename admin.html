@@ -19,9 +19,7 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-          },
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
           colors: {
             green: { 50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#86efac',400:'#4ade80',500:'#22c55e',600:'#16a34a',700:'#15803d',800:'#166534',900:'#14532d' },
             gold: { 400:'#fbbf24',500:'#f59e0b',600:'#d97706' },
@@ -62,15 +60,10 @@
     </div>
 
     <div id="sidebarMenu" class="flex-1 overflow-y-auto p-4 space-y-2 hidden">
-      <div data-tab="posts" class="nav-link active">
-        <span class="text-xl">📝</span> Artikel
-      </div>
-      <div data-tab="ads" class="nav-link">
-        <span class="text-xl">📢</span> Iklan
-      </div>
-      <div data-tab="hero" class="nav-link">
-        <span class="text-xl">🖼️</span> Slider Hero
-      </div>
+      <div data-tab="posts" class="nav-link active"><span class="text-xl">📝</span> Artikel</div>
+      <div data-tab="pages" class="nav-link"><span class="text-xl">📄</span> Halaman</div>
+      <div data-tab="ads" class="nav-link"><span class="text-xl">📢</span> Iklan</div>
+      <div data-tab="hero" class="nav-link"><span class="text-xl">🖼️</span> Slider Hero</div>
     </div>
 
     <div id="sidebarFooter" class="p-4 border-t border-warm-100 space-y-2 hidden">
@@ -86,16 +79,13 @@
     </div>
   </aside>
 
-  <!-- MAIN CONTENT -->
+  <!-- MAIN -->
   <div class="flex-1 flex flex-col h-screen lg:ml-64 w-full relative">
     <header class="lg:hidden bg-white border-b border-warm-200 p-4 flex items-center justify-between sticky top-0 z-40">
       <img src="/assets/logo-navbar.png" alt="Logo" class="h-8 w-auto" />
       <button id="openSidebar" class="p-2 bg-warm-100 rounded-lg text-xl">☰</button>
     </header>
-
-    <main id="app" class="flex-1 overflow-y-auto p-4 md:p-8">
-      <!-- Konten dimuat di sini -->
-    </main>
+    <main id="app" class="flex-1 overflow-y-auto p-4 md:p-8"></main>
   </div>
 
   <!-- ================== MODAL ARTIKEL ================== -->
@@ -126,7 +116,6 @@
             <option value="draft">Draft</option><option value="published">Published</option>
           </select>
         </div>
-
         <div>
           <label class="block text-sm font-medium mb-2">URL Gambar Utama *</label>
           <div class="flex gap-2">
@@ -136,22 +125,60 @@
           </div>
           <p class="text-xs text-warm-400 mt-1">Maksimal ukuran gambar 2MB.</p>
         </div>
-
         <div>
           <label class="block text-sm font-medium mb-2">Ringkasan *</label>
           <textarea id="postRingkasan" required rows="2" maxlength="200" placeholder="Maksimal 200 karakter agar rapi..." class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500 resize-none"></textarea>
           <p class="text-[10px] text-warm-400 text-right mt-1">Maks. 200 karakter</p>
         </div>
-
         <div>
           <label class="block text-sm font-medium mb-2">Isi Artikel *</label>
           <div id="editorContainer" class="bg-white rounded-xl"><div id="editor"></div></div>
         </div>
-
         <div id="formError" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl"></div>
         <div class="flex gap-3 justify-end pt-4 border-t border-warm-200 sticky bottom-0 bg-white">
           <button type="button" id="previewBtn" class="px-5 py-2.5 bg-warm-100 text-warm-700 text-sm font-semibold rounded-xl hover:bg-warm-200 transition-all">👁 Preview</button>
           <button type="submit" id="saveBtn" class="px-6 py-2.5 bg-green-600 text-white text-sm font-semibold rounded-xl hover:bg-green-700 transition-all disabled:opacity-50">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================== MODAL HALAMAN ================== -->
+  <div id="pageModal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full my-8 border border-warm-200">
+      <div class="flex items-center justify-between p-6 border-b border-warm-200 sticky top-0 bg-white z-10 rounded-t-2xl">
+        <h2 id="pageModalTitle" class="text-xl md:text-2xl font-bold">Tambah Halaman</h2>
+        <button id="pageModalClose" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-warm-100 transition text-xl">×</button>
+      </div>
+      <form id="pageForm" class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+        <input type="hidden" id="pageId" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium mb-2">Judul Halaman *</label><input type="text" id="pageJudul" required placeholder="cth: Tentang Kami" class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500" /></div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Slug URL *</label>
+            <div class="flex items-center gap-1">
+              <span class="text-warm-400 text-sm">/</span>
+              <input type="text" id="pageSlug" required placeholder="tentang" title="Hanya huruf kecil, angka, dan tanda hubung" class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500" />
+            </div>
+            <p class="text-xs text-warm-400 mt-1">Contoh: <code class="bg-warm-100 px-1 rounded">tentang</code> → /tentang</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium mb-2">Urutan Menu *</label><input type="number" id="pageUrutan" required value="1" min="1" class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500" /></div>
+          <div><label class="block text-sm font-medium mb-2">Status *</label>
+            <select id="pageStatus" required class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500">
+              <option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-2">Isi Halaman *</label>
+          <div id="pageEditorContainer" class="bg-white rounded-xl"><div id="pageEditor"></div></div>
+        </div>
+        <div id="pageFormError" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl"></div>
+        <div class="flex gap-3 justify-end pt-4 border-t border-warm-200 sticky bottom-0 bg-white">
+          <button type="button" id="pagePreviewBtn" class="px-5 py-2.5 bg-warm-100 text-warm-700 text-sm font-semibold rounded-xl hover:bg-warm-200 transition-all">👁 Preview</button>
+          <button type="submit" id="pageSaveBtn" class="px-6 py-2.5 bg-green-600 text-white text-sm font-semibold rounded-xl hover:bg-green-700 transition-all disabled:opacity-50">Simpan Halaman</button>
         </div>
       </form>
     </div>
@@ -213,7 +240,7 @@
     </div>
   </div>
 
-  <!-- ================== MODAL HERO SLIDER ================== -->
+  <!-- ================== MODAL HERO ================== -->
   <div id="heroModal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full my-8 border border-warm-200">
       <div class="flex items-center justify-between p-6 border-b border-warm-200 sticky top-0 bg-white z-10 rounded-t-2xl">
@@ -231,14 +258,8 @@
           </div>
           <p class="text-xs text-warm-400 mt-1">Gunakan rasio landscape lebar (misal: 1920x1080) agar hasil maksimal.</p>
         </div>
-        <div>
-          <label class="block text-sm font-medium mb-2">Judul Destinasi *</label>
-          <input type="text" id="heroJudul" required placeholder="cth: Pesona Matahari Terbit" class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-2">Keterangan Daerah (1 Paragraf) *</label>
-          <textarea id="heroKeterangan" required rows="2" placeholder="cth: Nikmati indahnya fajar di atas awan, kawasan Bromo, Jawa Timur." class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500 resize-none"></textarea>
-        </div>
+        <div><label class="block text-sm font-medium mb-2">Judul Destinasi *</label><input type="text" id="heroJudul" required placeholder="cth: Pesona Matahari Terbit" class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500" /></div>
+        <div><label class="block text-sm font-medium mb-2">Keterangan Daerah (1 Paragraf) *</label><textarea id="heroKeterangan" required rows="2" placeholder="cth: Nikmati indahnya fajar di atas awan, kawasan Bromo, Jawa Timur." class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500 resize-none"></textarea></div>
         <div class="grid grid-cols-2 gap-4">
           <div><label class="block text-sm font-medium mb-2">Urutan Tampil *</label><input type="number" id="heroUrutan" required value="1" min="1" max="5" class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500" /></div>
           <div><label class="block text-sm font-medium mb-2">Status *</label>
@@ -298,6 +319,10 @@
       createPost(p) { return this.request('/posts', { method: 'POST', body: JSON.stringify({ post: p }) }); },
       updatePost(id, p) { return this.request(`/posts/${id}`, { method: 'PUT', body: JSON.stringify({ post: p }) }); },
       deletePost(id) { return this.request(`/posts/${id}`, { method: 'DELETE' }); },
+      getPages() { return this.request('/pages'); },
+      createPage(p) { return this.request('/pages', { method: 'POST', body: JSON.stringify({ page: p }) }); },
+      updatePage(id, p) { return this.request(`/pages/${id}`, { method: 'PUT', body: JSON.stringify({ page: p }) }); },
+      deletePage(id) { return this.request(`/pages/${id}`, { method: 'DELETE' }); },
       getAds() { return this.request('/ads'); },
       createAd(a) { return this.request('/ads', { method: 'POST', body: JSON.stringify({ ad: a }) }); },
       updateAd(id, a) { return this.request(`/ads/${id}`, { method: 'PUT', body: JSON.stringify({ ad: a }) }); },
@@ -308,12 +333,7 @@
       deleteHero(id) { return this.request(`/hero/${id}`, { method: 'DELETE' }); },
     };
 
-    /* ============================================================
-       HELPERS
-       ============================================================ */
     const BULAN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
-
-    // Timezone-safe: parse manual untuk format YYYY-MM-DD
     const formatDate = (iso) => {
       if (!iso) return '-';
       const s = String(iso);
@@ -325,49 +345,44 @@
       if (isNaN(d.getTime())) return '-';
       return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
     };
-
     const escapeHtml = (str = '') => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-    // Label ramah untuk tipe artikel
-    const TYPE_LABELS = {
-      'cerita': 'Cerita Perjalanan',
-      'gaya-hidup': 'Gaya Hidup',
-      'akomodasi': 'Akomodasi',
-      'newsedu': 'Tips & Trip',
-      'event': 'Event'
-    };
-
-    // Label ramah untuk posisi iklan
-    const POSITION_LABELS = {
-      'header': 'Header Billboard',
-      'hero': 'Hero Banner',
-      'feed-1': 'Feed 1',
-      'feed-2': 'Feed 2',
-      'sidebar': 'Sidebar Single',
-      'sidebar-grid': 'Sidebar Grid',
-      'in-article': 'In-Article Gambar',
-      'video-in-article': 'In-Article Video',
-      'video-sidebar': 'Sidebar Video',
-      'mobile-sticky': 'Mobile Sticky',
-      'footer-rect': 'Footer Rectangle',
-      'footer-grid': 'Footer Grid'
-    };
-
-    // Info ukuran rekomendasi per posisi
+    const TYPE_LABELS = { 'cerita':'Cerita Perjalanan','gaya-hidup':'Gaya Hidup','akomodasi':'Akomodasi','newsedu':'Tips & Trip','event':'Event' };
+    const POSITION_LABELS = { 'header':'Header Billboard','hero':'Hero Banner','feed-1':'Feed 1','feed-2':'Feed 2','sidebar':'Sidebar Single','sidebar-grid':'Sidebar Grid','in-article':'In-Article Gambar','video-in-article':'In-Article Video','video-sidebar':'Sidebar Video','mobile-sticky':'Mobile Sticky','footer-rect':'Footer Rectangle','footer-grid':'Footer Grid' };
     const POSITION_INFO = {
-      'header': 'Ukuran rekomendasi: 728x90px (leaderboard). Tampil di bawah navbar semua halaman.',
-      'hero': 'Ukuran rekomendasi: 970x250px (billboard). Tampil di bawah hero beranda.',
-      'feed-1': 'Ukuran rekomendasi: 728x90px. Tampil di antara artikel beranda.',
-      'feed-2': 'Ukuran rekomendasi: 728x90px. Tampil di antara artikel beranda.',
-      'sidebar': 'Ukuran rekomendasi: 300x250px atau 300x600px. Tampil di sidebar artikel (desktop).',
-      'sidebar-grid': 'Ukuran: 300x250px (multipleks 2x2). Tampil di sidebar artikel.',
-      'in-article': 'Ukuran rekomendasi: 728x90px. Disisipkan di tengah konten artikel.',
-      'video-in-article': 'Link YouTube (watch?v=), Vimeo, atau MP4. Disisipkan di tengah konten artikel.',
-      'video-sidebar': 'Link YouTube (watch?v=), Vimeo, atau MP4. Tampil di sidebar artikel.',
-      'mobile-sticky': 'Ukuran rekomendasi: 320x50px atau 320x100px. Menempel di bawah layar HP.',
-      'footer-rect': 'Ukuran rekomendasi: 970x250px atau 728x90px. Tampil di atas footer.',
-      'footer-grid': 'Ukuran: 300x250px (4 kotak). Tampil sebagai sponsor & mitra.'
+      'header':'Ukuran rekomendasi: 728x90px (leaderboard). Tampil di bawah navbar semua halaman.',
+      'hero':'Ukuran rekomendasi: 970x250px (billboard). Tampil di bawah hero beranda.',
+      'feed-1':'Ukuran rekomendasi: 728x90px. Tampil di antara artikel beranda.',
+      'feed-2':'Ukuran rekomendasi: 728x90px. Tampil di antara artikel beranda.',
+      'sidebar':'Ukuran rekomendasi: 300x250px atau 300x600px. Tampil di sidebar artikel (desktop).',
+      'sidebar-grid':'Ukuran: 300x250px (multipleks 2x2). Tampil di sidebar artikel.',
+      'in-article':'Ukuran rekomendasi: 728x90px. Disisipkan di tengah konten artikel.',
+      'video-in-article':'Link YouTube (watch?v=), Vimeo, atau MP4. Disisipkan di tengah konten artikel.',
+      'video-sidebar':'Link YouTube (watch?v=), Vimeo, atau MP4. Tampil di sidebar artikel.',
+      'mobile-sticky':'Ukuran rekomendasi: 320x50px atau 320x100px. Menempel di bawah layar HP.',
+      'footer-rect':'Ukuran rekomendasi: 970x250px atau 728x90px. Tampil di atas footer.',
+      'footer-grid':'Ukuran: 300x250px (4 kotak). Tampil sebagai sponsor & mitra.'
     };
+
+    // ===== 4 HALAMAN DEFAULT =====
+    const DEFAULT_PAGES = [
+      {
+        slug: 'tentang', judul: 'Tentang Kami', urutan: 1, status: 'aktif',
+        isi: `<h2>Tentang Jelajah Indonesia</h2><p>Jelajah Indonesia adalah media perjalanan dan gaya hidup yang berdedikasi menginspirasi jutaan pembaca menjelajahi keindahan Nusantara — dari Sabang hingga Merauke.</p><p>Kami percaya setiap perjalanan memiliki cerita. Melalui artikel mendalam, panduan praktis, dan liputan budaya yang autentik, kami menghadirkan konten berkualitas bagi para penjelajah modern.</p><h3>Visi Kami</h3><p>Menjadi sumber referensi utama perjalanan di Indonesia yang mengedepankan keberlanjutan, kearifan lokal, dan pengalaman bermakna.</p><h3>Misi Kami</h3><ul><li>Menyajikan informasi perjalanan yang akurat dan terpercaya</li><li>Mengangkat destinasi wisata lokal ke kancah nasional</li><li>Mendorong praktik pariwisata yang bertanggung jawab</li><li>Membangun komunitas penjelajah yang saling menginspirasi</li></ul>`
+      },
+      {
+        slug: 'tim', judul: 'Tim Redaksi', urutan: 2, status: 'aktif',
+        isi: `<h2>Tim Redaksi</h2><p>Jelajah Indonesia dikelola oleh tim jurnalis, penulis, fotografer, dan pegiat perjalanan yang berpengalaman di industri media dan pariwisata.</p><h3>Pemimpin Redaksi</h3><p><strong>Andi Pratama</strong> — Pemimpin Redaksi<br>Berpengalaman lebih dari 10 tahun meliput destinasi wisata Nusantara.</p><h3>Redaksi</h3><p><strong>Siti Nurhaliza</strong> — Editor Perjalanan<br><strong>Budi Santoso</strong> — Editor Gaya Hidup<br><strong>Dewi Lestari</strong> — Reporter Lapangan</p><h3>Kontributor</h3><p>Kami bekerja sama dengan kontributor lepas dari berbagai daerah di Indonesia. Tertarik bergabung? Hubungi kami di <a href="mailto:redaksi@jelajahindonesia.id">redaksi@jelajahindonesia.id</a>.</p>`
+      },
+      {
+        slug: 'privasi', judul: 'Kebijakan Privasi', urutan: 3, status: 'aktif',
+        isi: `<h2>Kebijakan Privasi</h2><p>Terakhir diperbarui: 1 Januari 2026</p><p>Jelajah Indonesia menghargai privasi pengunjung. Kebijakan ini menjelaskan bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda.</p><h3>Informasi yang Kami Kumpulkan</h3><p>Kami dapat mengumpulkan informasi non-pribadi seperti jenis browser, perangkat, dan halaman yang dikunjungi untuk tujuan analitik.</p><h3>Penggunaan Informasi</h3><ul><li>Meningkatkan kualitas konten dan pengalaman pengguna</li><li>Mengirimkan newsletter jika Anda berlangganan</li><li>Menjawab pertanyaan atau permintaan Anda</li></ul><h3>Cookie</h3><p>Situs ini menggunakan cookie untuk meningkatkan fungsionalitas. Anda dapat menonaktifkan cookie melalui pengaturan browser.</p><h3>Pihak Ketiga</h3><p>Kami dapat menampilkan iklan dari pihak ketiga. Mitra iklan dapat menggunakan cookie untuk menayangkan iklan yang relevan.</p><h3>Hak Anda</h3><p>Anda berhak meminta akses, koreksi, atau penghapusan data pribadi Anda dengan menghubungi kami.</p><h3>Kontak</h3><p>Pertanyaan tentang kebijakan privasi dapat dikirim ke <a href="mailto:privasi@jelajahindonesia.id">privasi@jelajahindonesia.id</a>.</p>`
+      },
+      {
+        slug: 'syarat', judul: 'Syarat & Ketentuan', urutan: 4, status: 'aktif',
+        isi: `<h2>Syarat & Ketentuan</h2><p>Terakhir diperbarui: 1 Januari 2026</p><p>Dengan mengakses dan menggunakan Jelajah Indonesia, Anda menyetujui syarat dan ketentuan berikut.</p><h3>Penggunaan Konten</h3><p>Seluruh konten di situs ini dilindungi hak cipta. Anda dapat mengutip sebagian konten dengan menyebutkan sumber secara jelas. Penggunaan komersial tanpa izin tertulis dilarang.</p><h3>Kontribusi Pengguna</h3><p>Jika Anda mengirimkan konten (komentar, foto, artikel tamu), Anda menyatakan memiliki hak atas konten tersebut dan memberi kami lisensi untuk mempublikasikannya.</p><h3>Batasan Tanggung Jawab</h3><p>Informasi di situs ini disajikan "sebagaimana adanya". Kami tidak bertanggung jawab atas kerugian yang timbul dari penggunaan informasi tersebut.</p><h3>Perubahan</h3><p>Kami dapat mengubah syarat dan ketentuan ini sewaktu-waktu. Perubahan berlaku segera setelah dipublikasikan di halaman ini.</p><h3>Hukum yang Berlaku</h3><p>Syarat ini diatur oleh hukum Republik Indonesia.</p><h3>Kontak</h3><p>Pertanyaan tentang syarat dan ketentuan dapat dikirim ke <a href="mailto:halo@jelajahindonesia.id">halo@jelajahindonesia.id</a>.</p>`
+      }
+    ];
 
     function showToast(msg, type = 'success') {
       const toast = document.getElementById('toast');
@@ -377,20 +392,15 @@
       setTimeout(() => toast.classList.add('hidden'), 3000);
     }
 
-    // === UPLOAD IMAGE (Dengan Kompresi Otomatis) ===
     async function handleImageUpload(input, targetId) {
       if (!input.files || !input.files[0]) return;
       const file = input.files[0];
       const btn = input.nextElementSibling;
       const originalText = btn.innerHTML;
       btn.innerHTML = '⏳ Kompres...'; btn.disabled = true;
-
       try {
-        const options = { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: true, fileType: 'image/jpeg' };
-        const compressedFile = await imageCompression(file, options);
-
+        const compressedFile = await imageCompression(file, { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: true, fileType: 'image/jpeg' });
         btn.innerHTML = '⏳ Upload...';
-
         const url = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = async (e) => {
@@ -404,20 +414,16 @@
           reader.onerror = () => reject(new Error('Gagal baca file'));
           reader.readAsDataURL(compressedFile);
         });
-
         document.getElementById(targetId).value = url;
         showToast('Gambar berhasil dikompres & diupload');
-      } catch (e) {
-        showToast('Gagal: ' + e.message, 'error');
-      } finally {
-        btn.innerHTML = originalText; btn.disabled = false; input.value = '';
-      }
+      } catch (e) { showToast('Gagal: ' + e.message, 'error'); }
+      finally { btn.innerHTML = originalText; btn.disabled = false; input.value = ''; }
     }
 
     const app = document.getElementById('app');
-    let allPosts = [], allAds = [], allHero = [];
+    let allPosts = [], allAds = [], allHero = [], allPages = [];
     let currentTab = 'posts';
-    let quill = null;
+    let quill = null, pageQuill = null;
 
     function initQuill() {
       if (quill) return quill;
@@ -434,9 +440,7 @@
           if (input.files && input.files[0]) {
             showToast('Mengompres gambar...', 'success');
             try {
-              const options = { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: true, fileType: 'image/jpeg' };
-              const compressedFile = await imageCompression(input.files[0], options);
-
+              const compressedFile = await imageCompression(input.files[0], { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: true, fileType: 'image/jpeg' });
               const url = await new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = async (e) => {
@@ -460,7 +464,15 @@
       return quill;
     }
 
-    // === RENDER DASHBOARD ===
+    function initPageQuill() {
+      if (pageQuill) return pageQuill;
+      pageQuill = new Quill('#pageEditor', {
+        theme: 'snow', placeholder: 'Tulis isi halaman di sini...',
+        modules: { toolbar: [[{ 'header': [2, 3, 4, false] }], ['bold', 'italic', 'underline'], [{ 'list': 'ordered' }, { 'list': 'bullet' }], ['link', 'blockquote'], [{ 'align': [] }], ['clean']] }
+      });
+      return pageQuill;
+    }
+
     function renderDashboard() {
       const user = api.getUser();
       if (!user) return renderLogin();
@@ -470,9 +482,12 @@
       document.getElementById('sidebarFooter').classList.remove('hidden');
 
       app.innerHTML = `
-        <div class="flex justify-between items-center mb-6">
+        <div class="flex justify-between items-center mb-6 flex-wrap gap-2">
           <h1 id="pageTitle" class="text-xl md:text-2xl font-bold text-warm-900">Kelola Artikel</h1>
-          <button id="addBtn" class="px-4 py-2 md:px-5 md:py-2.5 bg-green-600 text-white text-sm font-bold rounded-xl shadow-lg hover:bg-green-700 transition-all">+ Tambah</button>
+          <div class="flex gap-2">
+            <button id="seedPagesBtn" class="hidden px-4 py-2 md:px-5 md:py-2.5 bg-blue-500 text-white text-sm font-bold rounded-xl shadow-lg hover:bg-blue-600 transition-all">📥 Seed Default</button>
+            <button id="addBtn" class="px-4 py-2 md:px-5 md:py-2.5 bg-green-600 text-white text-sm font-bold rounded-xl shadow-lg hover:bg-green-700 transition-all">+ Tambah</button>
+          </div>
         </div>
         <div id="dataTable" class="bg-white rounded-2xl border border-warm-200 overflow-hidden">
           <div class="p-8 text-center text-warm-400"><div class="w-10 h-10 mx-auto border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div></div>
@@ -484,8 +499,11 @@
           document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
           link.classList.add('active');
           currentTab = link.dataset.tab;
-          document.getElementById('pageTitle').textContent = currentTab === 'posts' ? 'Kelola Artikel' : currentTab === 'ads' ? 'Kelola Iklan' : 'Slider Hero';
-          document.getElementById('addBtn').textContent = currentTab === 'posts' ? '+ Artikel' : currentTab === 'ads' ? '+ Iklan' : '+ Slide';
+          const titles = { posts: 'Kelola Artikel', pages: 'Kelola Halaman', ads: 'Kelola Iklan', hero: 'Slider Hero' };
+          const addLabels = { posts: '+ Artikel', pages: '+ Halaman', ads: '+ Iklan', hero: '+ Slide' };
+          document.getElementById('pageTitle').textContent = titles[currentTab];
+          document.getElementById('addBtn').textContent = addLabels[currentTab];
+          document.getElementById('seedPagesBtn').classList.toggle('hidden', currentTab !== 'pages');
           loadData();
           if (window.innerWidth < 1024) document.getElementById('sidebar').classList.add('-translate-x-full');
         });
@@ -493,9 +511,12 @@
 
       document.getElementById('addBtn').addEventListener('click', () => {
         if (currentTab === 'posts') openAddPostModal();
+        else if (currentTab === 'pages') openAddPageModal();
         else if (currentTab === 'ads') openAddAdModal();
         else openAddHeroModal();
       });
+
+      document.getElementById('seedPagesBtn').addEventListener('click', seedDefaultPages);
 
       loadData();
     }
@@ -504,44 +525,45 @@
       const table = document.getElementById('dataTable');
       table.innerHTML = `<div class="p-8 text-center"><div class="w-10 h-10 mx-auto border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div></div>`;
       try {
-        if (currentTab === 'posts') {
-          const res = await api.getPosts();
-          allPosts = res.data || [];
-          renderPostTable();
-        } else if (currentTab === 'ads') {
-          const res = await api.getAds();
-          allAds = res.data || [];
-          renderAdTable();
-        } else {
-          const res = await api.getHero();
-          allHero = res.data || [];
-          renderHeroTable();
-        }
+        if (currentTab === 'posts') { const res = await api.getPosts(); allPosts = res.data || []; renderPostTable(); }
+        else if (currentTab === 'pages') { const res = await api.getPages(); allPages = res.data || []; renderPageTable(); }
+        else if (currentTab === 'ads') { const res = await api.getAds(); allAds = res.data || []; renderAdTable(); }
+        else { const res = await api.getHero(); allHero = res.data || []; renderHeroTable(); }
       } catch (e) {
         table.innerHTML = `<div class="p-8 text-center text-red-500">Error: ${escapeHtml(e.message)}</div>`;
       }
     }
 
-    // === TABEL ARTIKEL ===
-    function renderPostTable() {
+    // ===== TABEL HALAMAN =====
+    function renderPageTable() {
       const table = document.getElementById('dataTable');
-      if (allPosts.length === 0) return table.innerHTML = `<div class="p-12 text-center text-warm-400">Belum ada artikel.</div>`;
-
+      if (allPages.length === 0) {
+        return table.innerHTML = `
+          <div class="p-12 text-center">
+            <div class="text-6xl mb-4">📄</div>
+            <p class="text-warm-500 mb-4">Belum ada halaman.</p>
+            <button onclick="seedDefaultPages()" class="px-5 py-2.5 bg-blue-500 text-white rounded-xl font-semibold hover:bg-blue-600 transition-all">📥 Buat 4 Halaman Default</button>
+            <p class="text-xs text-warm-400 mt-3">Klik untuk membuat: Tentang Kami, Tim Redaksi, Kebijakan Privasi, Syarat & Ketentuan.</p>
+          </div>
+        `;
+      }
+      const sorted = [...allPages].sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
       table.innerHTML = `
         <div class="hidden lg:block overflow-x-auto">
           <table class="w-full text-sm">
             <thead class="bg-warm-50 text-warm-600 border-b border-warm-200">
-              <tr><th class="text-left p-4">Judul</th><th class="text-left p-4">Tipe</th><th class="text-left p-4">Status</th><th class="text-right p-4">Aksi</th></tr>
+              <tr><th class="text-left p-4">Judul</th><th class="text-left p-4">URL / Slug</th><th class="text-left p-4">Urutan</th><th class="text-left p-4">Status</th><th class="text-right p-4">Aksi</th></tr>
             </thead>
             <tbody>
-              ${allPosts.map(p => `
+              ${sorted.map(p => `
                 <tr class="border-b border-warm-100 hover:bg-warm-50">
-                  <td class="p-4"><div class="font-bold text-warm-800 line-clamp-1">${escapeHtml(p.judul)}</div><div class="text-xs text-warm-400 mt-1">${formatDate(p.tanggal)}</div></td>
-                  <td class="p-4"><span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-lg">${TYPE_LABELS[p.tipe] || p.tipe}</span></td>
-                  <td class="p-4">${p.status === 'published' ? '<span class="text-green-600 font-bold text-xs">✓ Published</span>' : '<span class="text-gold-500 font-bold text-xs">◐ Draft</span>'}</td>
+                  <td class="p-4"><div class="font-bold text-warm-800">${escapeHtml(p.judul)}</div></td>
+                  <td class="p-4"><code class="px-2 py-1 bg-warm-100 text-warm-700 text-xs rounded">/${escapeHtml(p.slug)}</code></td>
+                  <td class="p-4 font-bold text-warm-500">${p.urutan || '-'}</td>
+                  <td class="p-4">${p.status === 'aktif' ? '<span class="text-green-600 font-bold text-xs">✓ Aktif</span>' : '<span class="text-warm-400 font-bold text-xs">◐ Nonaktif</span>'}</td>
                   <td class="p-4 text-right">
                     <div class="flex gap-1 justify-end">
-                      <button onclick="window.open('/artikel/${p.id}', '_blank')" class="w-8 h-8 rounded-full hover:bg-warm-200" title="Lihat">🔗</button>
+                      <button onclick="window.open('/${escapeHtml(p.slug)}', '_blank')" class="w-8 h-8 rounded-full hover:bg-warm-200" title="Lihat di situs">🔗</button>
                       <button data-edit="${p.id}" class="w-8 h-8 rounded-full hover:bg-green-100 text-green-700" title="Edit">✏️</button>
                       <button data-del="${p.id}" class="w-8 h-8 rounded-full hover:bg-red-100 text-red-600" title="Hapus">🗑️</button>
                     </div>
@@ -551,22 +573,84 @@
             </tbody>
           </table>
         </div>
+        <div class="lg:hidden flex flex-col divide-y divide-warm-100">
+          ${sorted.map(p => `
+            <div class="p-4 flex flex-col gap-3">
+              <div>
+                <div class="font-bold text-warm-800">${escapeHtml(p.judul)}</div>
+                <div class="text-xs text-warm-400 mt-1"><code class="bg-warm-100 px-1 rounded">/${escapeHtml(p.slug)}</code> • Urutan ${p.urutan || '-'}</div>
+              </div>
+              <div class="flex items-center justify-between">
+                <div>${p.status === 'aktif' ? '<span class="text-green-600 font-bold text-[10px] bg-green-50 px-2 py-1 rounded">✓ Aktif</span>' : '<span class="text-warm-400 font-bold text-[10px] bg-warm-100 px-2 py-1 rounded">◐ Nonaktif</span>'}</div>
+                <div class="flex gap-2">
+                  <button onclick="window.open('/${escapeHtml(p.slug)}', '_blank')" class="w-9 h-9 rounded-lg bg-warm-100 flex items-center justify-center">🔗</button>
+                  <button data-edit="${p.id}" class="w-9 h-9 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">✏️</button>
+                  <button data-del="${p.id}" class="w-9 h-9 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">🗑️</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      table.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEditPageModal(b.dataset.edit)));
+      table.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => confirmDelete('pages', b.dataset.del)));
+    }
 
+    // ===== SEED DEFAULT PAGES =====
+    async function seedDefaultPages() {
+      if (!confirm('Buat 4 halaman default (Tentang Kami, Tim Redaksi, Kebijakan Privasi, Syarat & Ketentuan)?\n\nHalaman dengan slug yang sama tidak akan ditimpa.')) return;
+      try {
+        const res = await api.getPages();
+        const existing = (res.data || []).map(p => p.slug);
+        let created = 0;
+        for (const p of DEFAULT_PAGES) {
+          if (!existing.includes(p.slug)) {
+            await api.createPage({ ...p, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+            created++;
+          }
+        }
+        if (created > 0) showToast(`${created} halaman default dibuat`);
+        else showToast('Semua halaman default sudah ada');
+        loadData();
+      } catch (e) { showToast('Gagal: ' + e.message, 'error'); }
+    }
+
+    // ===== TABEL ARTIKEL =====
+    function renderPostTable() {
+      const table = document.getElementById('dataTable');
+      if (allPosts.length === 0) return table.innerHTML = `<div class="p-12 text-center text-warm-400">Belum ada artikel.</div>`;
+      table.innerHTML = `
+        <div class="hidden lg:block overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-warm-50 text-warm-600 border-b border-warm-200"><tr><th class="text-left p-4">Judul</th><th class="text-left p-4">Tipe</th><th class="text-left p-4">Status</th><th class="text-right p-4">Aksi</th></tr></thead>
+            <tbody>
+              ${allPosts.map(p => `
+                <tr class="border-b border-warm-100 hover:bg-warm-50">
+                  <td class="p-4"><div class="font-bold text-warm-800 line-clamp-1">${escapeHtml(p.judul)}</div><div class="text-xs text-warm-400 mt-1">${formatDate(p.tanggal)}</div></td>
+                  <td class="p-4"><span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-lg">${TYPE_LABELS[p.tipe] || p.tipe}</span></td>
+                  <td class="p-4">${p.status === 'published' ? '<span class="text-green-600 font-bold text-xs">✓ Published</span>' : '<span class="text-gold-500 font-bold text-xs">◐ Draft</span>'}</td>
+                  <td class="p-4 text-right"><div class="flex gap-1 justify-end">
+                    <button onclick="window.open('/artikel/${p.id}', '_blank')" class="w-8 h-8 rounded-full hover:bg-warm-200" title="Lihat">🔗</button>
+                    <button data-edit="${p.id}" class="w-8 h-8 rounded-full hover:bg-green-100 text-green-700" title="Edit">✏️</button>
+                    <button data-del="${p.id}" class="w-8 h-8 rounded-full hover:bg-red-100 text-red-600" title="Hapus">🗑️</button>
+                  </div></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
         <div class="lg:hidden flex flex-col divide-y divide-warm-100">
           ${allPosts.map(p => `
             <div class="p-4 flex flex-col gap-3">
               <div>
                 <div class="font-bold text-warm-800 leading-tight mb-1">${escapeHtml(p.judul)}</div>
                 <div class="text-xs text-warm-400 flex items-center gap-2">
-                  <span>${formatDate(p.tanggal)}</span>
-                  <span class="w-1 h-1 bg-warm-300 rounded-full"></span>
+                  <span>${formatDate(p.tanggal)}</span><span class="w-1 h-1 bg-warm-300 rounded-full"></span>
                   <span class="text-green-700 font-semibold">${TYPE_LABELS[p.tipe] || p.tipe}</span>
                 </div>
               </div>
               <div class="flex items-center justify-between">
-                <div>
-                  ${p.status === 'published' ? '<span class="text-green-600 font-bold text-[10px] bg-green-50 px-2 py-1 rounded">✓ Published</span>' : '<span class="text-gold-500 font-bold text-[10px] bg-gold-400/10 px-2 py-1 rounded">◐ Draft</span>'}
-                </div>
+                <div>${p.status === 'published' ? '<span class="text-green-600 font-bold text-[10px] bg-green-50 px-2 py-1 rounded">✓ Published</span>' : '<span class="text-gold-500 font-bold text-[10px] bg-gold-400/10 px-2 py-1 rounded">◐ Draft</span>'}</div>
                 <div class="flex gap-2">
                   <button onclick="window.open('/artikel/${p.id}', '_blank')" class="w-9 h-9 rounded-lg bg-warm-100 flex items-center justify-center">🔗</button>
                   <button data-edit="${p.id}" class="w-9 h-9 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">✏️</button>
@@ -581,11 +665,10 @@
       table.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => confirmDelete('posts', b.dataset.del)));
     }
 
-    // === TABEL IKLAN ===
+    // ===== TABEL IKLAN =====
     function renderAdTable() {
       const table = document.getElementById('dataTable');
       if (allAds.length === 0) return table.innerHTML = `<div class="p-12 text-center text-warm-400">Belum ada iklan.</div>`;
-
       table.innerHTML = `
         <div class="hidden lg:block overflow-x-auto">
           <table class="w-full text-sm">
@@ -596,12 +679,10 @@
                   <td class="p-4"><div class="font-bold text-warm-800">${escapeHtml(a.judul)}</div><div class="text-[10px] text-blue-600 font-bold uppercase mt-1">${a.tipe === 'video' ? '🎬 Video' : '🖼️ Gambar'}</div></td>
                   <td class="p-4"><span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-lg">${POSITION_LABELS[a.posisi] || a.posisi}</span></td>
                   <td class="p-4">${a.status === 'aktif' ? '<span class="text-green-600 font-bold text-xs">✓ Aktif</span>' : '<span class="text-warm-400 font-bold text-xs">◐ Nonaktif</span>'}</td>
-                  <td class="p-4 text-right">
-                    <div class="flex gap-1 justify-end">
-                      <button data-edit="${a.id}" class="w-8 h-8 rounded-full hover:bg-green-100 text-green-700" title="Edit">✏️</button>
-                      <button data-del="${a.id}" class="w-8 h-8 rounded-full hover:bg-red-100 text-red-600" title="Hapus">🗑️</button>
-                    </div>
-                  </td>
+                  <td class="p-4 text-right"><div class="flex gap-1 justify-end">
+                    <button data-edit="${a.id}" class="w-8 h-8 rounded-full hover:bg-green-100 text-green-700" title="Edit">✏️</button>
+                    <button data-del="${a.id}" class="w-8 h-8 rounded-full hover:bg-red-100 text-red-600" title="Hapus">🗑️</button>
+                  </div></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -632,11 +713,10 @@
       table.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => confirmDelete('ads', b.dataset.del)));
     }
 
-    // === TABEL HERO ===
+    // ===== TABEL HERO =====
     function renderHeroTable() {
       const table = document.getElementById('dataTable');
       if (allHero.length === 0) return table.innerHTML = `<div class="p-12 text-center text-warm-400">Belum ada slide hero.</div>`;
-
       table.innerHTML = `
         <div class="hidden lg:block overflow-x-auto">
           <table class="w-full text-sm">
@@ -650,12 +730,10 @@
                   </td>
                   <td class="p-4 font-bold text-warm-500">${h.urutan}</td>
                   <td class="p-4">${h.status === 'aktif' ? '<span class="text-green-600 font-bold text-xs">✓ Aktif</span>' : '<span class="text-warm-400 font-bold text-xs">◐ Nonaktif</span>'}</td>
-                  <td class="p-4 text-right">
-                    <div class="flex gap-1 justify-end">
-                      <button data-edit="${h.id}" class="w-8 h-8 rounded-full hover:bg-green-100 text-green-700" title="Edit">✏️</button>
-                      <button data-del="${h.id}" class="w-8 h-8 rounded-full hover:bg-red-100 text-red-600" title="Hapus">🗑️</button>
-                    </div>
-                  </td>
+                  <td class="p-4 text-right"><div class="flex gap-1 justify-end">
+                    <button data-edit="${h.id}" class="w-8 h-8 rounded-full hover:bg-green-100 text-green-700" title="Edit">✏️</button>
+                    <button data-del="${h.id}" class="w-8 h-8 rounded-full hover:bg-red-100 text-red-600" title="Hapus">🗑️</button>
+                  </div></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -686,18 +764,14 @@
       table.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => confirmDelete('hero', b.dataset.del)));
     }
 
-    // === SYNC HANDLER: Tipe Iklan ===
+    // ===== SYNC HANDLERS =====
     function handleAdTipeChange() {
       const isVideo = document.getElementById('adTipe').value === 'video';
       document.getElementById('adMediaLabel').textContent = isVideo ? 'URL Video (YouTube/Vimeo/MP4) *' : 'URL Gambar Banner *';
-      document.getElementById('adMediaHint').textContent = isVideo
-        ? 'Gunakan link YouTube (watch?v=), Vimeo, atau URL MP4 langsung.'
-        : 'Gunakan ukuran horizontal (728x90) untuk Header/Feed, dan kotak (300x250) untuk Sidebar/Grid.';
+      document.getElementById('adMediaHint').textContent = isVideo ? 'Gunakan link YouTube (watch?v=), Vimeo, atau URL MP4 langsung.' : 'Gunakan ukuran horizontal (728x90) untuk Header/Feed, dan kotak (300x250) untuk Sidebar/Grid.';
       const btn = document.getElementById('btnUploadAd');
       if (btn) btn.style.display = isVideo ? 'none' : '';
     }
-
-    // === SYNC HANDLER: Posisi Iklan ===
     function handleAdPosisiChange() {
       const pos = document.getElementById('adPosisi').value;
       const el = document.getElementById('adPosisiInfo');
@@ -707,7 +781,7 @@
       else { el.classList.add('hidden'); }
     }
 
-    // === FORM HANDLERS ===
+    // ===== FORM HANDLERS =====
     function openAddPostModal() {
       document.getElementById('postForm').reset(); document.getElementById('postId').value = '';
       document.getElementById('postTanggal').value = new Date().toISOString().split('T')[0];
@@ -716,7 +790,6 @@
       initQuill(); quill.root.innerHTML = '';
       document.getElementById('postModal').classList.remove('hidden');
     }
-
     function openEditPostModal(id) {
       const p = allPosts.find(x => x.id === id); if (!p) return;
       document.getElementById('postForm').reset();
@@ -734,16 +807,38 @@
       document.getElementById('postModal').classList.remove('hidden');
     }
 
+    function openAddPageModal() {
+      document.getElementById('pageForm').reset();
+      document.getElementById('pageId').value = '';
+      document.getElementById('pageUrutan').value = (allPages.length + 1);
+      document.getElementById('pageSlug').dataset.touched = '';
+      document.getElementById('pageModalTitle').textContent = 'Tambah Halaman';
+      document.getElementById('pageFormError').classList.add('hidden');
+      initPageQuill(); pageQuill.root.innerHTML = '';
+      document.getElementById('pageModal').classList.remove('hidden');
+    }
+    function openEditPageModal(id) {
+      const p = allPages.find(x => x.id === id); if (!p) return;
+      document.getElementById('pageForm').reset();
+      document.getElementById('pageId').value = p.id;
+      document.getElementById('pageJudul').value = p.judul;
+      document.getElementById('pageSlug').value = p.slug;
+      document.getElementById('pageSlug').dataset.touched = 'true';
+      document.getElementById('pageUrutan').value = p.urutan || 1;
+      document.getElementById('pageStatus').value = p.status || 'aktif';
+      document.getElementById('pageModalTitle').textContent = 'Edit Halaman';
+      document.getElementById('pageFormError').classList.add('hidden');
+      initPageQuill(); pageQuill.root.innerHTML = p.isi || '';
+      document.getElementById('pageModal').classList.remove('hidden');
+    }
+
     function openAddAdModal() {
-      document.getElementById('adForm').reset();
-      document.getElementById('adId').value = '';
+      document.getElementById('adForm').reset(); document.getElementById('adId').value = '';
       document.getElementById('adModalTitle').textContent = 'Tambah Iklan';
       document.getElementById('adFormError').classList.add('hidden');
       document.getElementById('adModal').classList.remove('hidden');
-      handleAdTipeChange();
-      handleAdPosisiChange();
+      handleAdTipeChange(); handleAdPosisiChange();
     }
-
     function openEditAdModal(id) {
       const a = allAds.find(x => x.id === id); if (!a) return;
       document.getElementById('adForm').reset();
@@ -757,9 +852,7 @@
       document.getElementById('adModalTitle').textContent = 'Edit Iklan';
       document.getElementById('adFormError').classList.add('hidden');
       document.getElementById('adModal').classList.remove('hidden');
-      // Sync UI setelah nilai di-set
-      handleAdTipeChange();
-      handleAdPosisiChange();
+      handleAdTipeChange(); handleAdPosisiChange();
     }
 
     function openAddHeroModal() {
@@ -769,17 +862,14 @@
       document.getElementById('heroFormError').classList.add('hidden');
       document.getElementById('heroModal').classList.remove('hidden');
     }
-
     function openEditHeroModal(id) {
       const h = allHero.find(x => x.id === id); if (!h) return;
       document.getElementById('heroForm').reset();
       document.getElementById('heroId').value = h.id;
       document.getElementById('heroGambar').value = h.gambar;
       document.getElementById('heroJudul').value = h.judul;
-
       const ketEl = document.getElementById('heroKeterangan');
       if (ketEl) ketEl.value = h.keterangan || '';
-
       document.getElementById('heroUrutan').value = h.urutan;
       document.getElementById('heroStatus').value = h.status;
       document.getElementById('heroModalTitle').textContent = 'Edit Slide Hero';
@@ -788,18 +878,20 @@
     }
 
     async function confirmDelete(type, id) {
-      const arr = type === 'posts' ? allPosts : type === 'ads' ? allAds : allHero;
+      const arr = type === 'posts' ? allPosts : type === 'pages' ? allPages : type === 'ads' ? allAds : allHero;
       const item = arr.find(x => x.id === id);
+      if (!item) return;
       if (!confirm(`Hapus "${item.judul}"?`)) return;
       try {
         if (type === 'posts') await api.deletePost(id);
+        else if (type === 'pages') await api.deletePage(id);
         else if (type === 'ads') await api.deleteAd(id);
         else await api.deleteHero(id);
         showToast('Data dihapus'); loadData();
-      } catch (e) { showToast('Gagal hapus', 'error'); }
+      } catch (e) { showToast('Gagal hapus: ' + e.message, 'error'); }
     }
 
-    // === SUBMIT FORMS ===
+    // ===== SUBMIT FORMS =====
     document.getElementById('postForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('postId').value;
@@ -816,6 +908,32 @@
         showToast('Artikel tersimpan'); document.getElementById('postModal').classList.add('hidden'); loadData();
       } catch (e) { document.getElementById('formError').textContent = e.message; document.getElementById('formError').classList.remove('hidden'); }
       finally { btn.disabled = false; btn.textContent = 'Simpan'; }
+    });
+
+    document.getElementById('pageForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('pageId').value;
+      const slug = document.getElementById('pageSlug').value.trim().toLowerCase();
+      const errEl = document.getElementById('pageFormError');
+      if (!/^[a-z0-9-]+$/.test(slug)) {
+        errEl.textContent = 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung (-).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const data = {
+        slug,
+        judul: document.getElementById('pageJudul').value.trim(),
+        isi: pageQuill.root.innerHTML,
+        urutan: parseInt(document.getElementById('pageUrutan').value),
+        status: document.getElementById('pageStatus').value,
+      };
+      const btn = document.getElementById('pageSaveBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
+      try {
+        if (id) await api.updatePage(id, { ...data, updatedAt: new Date().toISOString() });
+        else await api.createPage({ ...data, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+        showToast('Halaman tersimpan'); document.getElementById('pageModal').classList.add('hidden'); loadData();
+      } catch (e) { errEl.textContent = e.message; errEl.classList.remove('hidden'); }
+      finally { btn.disabled = false; btn.textContent = 'Simpan Halaman'; }
     });
 
     document.getElementById('adForm').addEventListener('submit', async (e) => {
@@ -839,8 +957,6 @@
       e.preventDefault();
       const id = document.getElementById('heroId').value;
       const status = document.getElementById('heroStatus').value;
-
-      // Validasi: maks 5 slide aktif
       if (status === 'aktif') {
         const otherActive = allHero.filter(h => h.status === 'aktif' && h.id !== id).length;
         const current = id ? allHero.find(h => h.id === id) : null;
@@ -852,7 +968,6 @@
           return;
         }
       }
-
       const data = {
         gambar: document.getElementById('heroGambar').value.trim(),
         judul: document.getElementById('heroJudul').value.trim(),
@@ -869,18 +984,34 @@
       finally { btn.disabled = false; btn.textContent = 'Simpan Slide'; }
     });
 
-    // === PREVIEW & MODAL CLOSE ===
+    // Auto-slug dari judul halaman
+    document.getElementById('pageJudul').addEventListener('input', (e) => {
+      const slugInput = document.getElementById('pageSlug');
+      if (!slugInput.dataset.touched) {
+        slugInput.value = e.target.value.toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '');
+      }
+    });
+    document.getElementById('pageSlug').addEventListener('input', () => {
+      document.getElementById('pageSlug').dataset.touched = 'true';
+    });
+
+    // ===== PREVIEW & CLOSE =====
     document.getElementById('previewBtn').addEventListener('click', () => {
-      const data = {
-        judul: document.getElementById('postJudul').value,
-        penulis: document.getElementById('postPenulis').value,
-        tanggal: document.getElementById('postTanggal').value,
-        gambar: document.getElementById('postGambar').value,
-        ringkasan: document.getElementById('postRingkasan').value,
-        isi: quill.root.innerHTML
-      };
+      const data = { judul: document.getElementById('postJudul').value, penulis: document.getElementById('postPenulis').value, tanggal: document.getElementById('postTanggal').value, gambar: document.getElementById('postGambar').value, ringkasan: document.getElementById('postRingkasan').value, isi: quill.root.innerHTML };
       document.getElementById('previewTitle').textContent = '👁 Preview Artikel';
       document.getElementById('previewContent').innerHTML = `<h1 class="text-2xl md:text-3xl font-extrabold mb-2">${escapeHtml(data.judul)}</h1><div class="text-sm text-warm-500 mb-4">${formatDate(data.tanggal)} • ${escapeHtml(data.penulis)}</div>${data.gambar ? `<img src="${escapeHtml(data.gambar)}" class="w-full h-48 md:h-64 object-cover rounded-xl mb-6" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />` : ''}<p class="italic text-warm-500 mb-6">${escapeHtml(data.ringkasan)}</p><div class="prose max-w-none text-sm md:text-base">${data.isi}</div>`;
+      document.getElementById('previewModal').classList.remove('hidden');
+    });
+
+    document.getElementById('pagePreviewBtn').addEventListener('click', () => {
+      const judul = document.getElementById('pageJudul').value || 'Preview Halaman';
+      const isi = pageQuill.root.innerHTML;
+      document.getElementById('previewTitle').textContent = '👁 Preview Halaman';
+      document.getElementById('previewContent').innerHTML = `<h1 class="text-2xl md:text-3xl font-extrabold mb-6">${escapeHtml(judul)}</h1><div class="prose max-w-none text-sm md:text-base">${isi}</div>`;
       document.getElementById('previewModal').classList.remove('hidden');
     });
 
@@ -890,7 +1021,6 @@
       const mediaUrl = document.getElementById('adGambar').value;
       const link = document.getElementById('adLink').value || '#';
       if (!mediaUrl) return showToast('Masukkan URL gambar/video dulu', 'error');
-
       let mediaHtml = '';
       if (tipe === 'video') {
         let videoUrl = mediaUrl;
@@ -906,12 +1036,12 @@
 
     document.getElementById('previewClose').addEventListener('click', () => document.getElementById('previewModal').classList.add('hidden'));
     document.getElementById('modalClose').addEventListener('click', () => document.getElementById('postModal').classList.add('hidden'));
+    document.getElementById('pageModalClose').addEventListener('click', () => document.getElementById('pageModal').classList.add('hidden'));
     document.getElementById('adModalClose').addEventListener('click', () => document.getElementById('adModal').classList.add('hidden'));
     document.getElementById('heroModalClose').addEventListener('click', () => document.getElementById('heroModal').classList.add('hidden'));
 
     document.getElementById('logoutBtn').addEventListener('click', () => { if (confirm('Logout?')) { api.clearToken(); location.reload(); } });
 
-    // Sidebar Mobile Toggle
     document.getElementById('openSidebar').addEventListener('click', () => document.getElementById('sidebar').classList.remove('-translate-x-full'));
     document.addEventListener('click', (e) => {
       const sidebar = document.getElementById('sidebar');
@@ -921,11 +1051,10 @@
       }
     });
 
-    // === LISTENER SYNC: Tipe & Posisi Iklan ===
     document.getElementById('adTipe').addEventListener('change', handleAdTipeChange);
     document.getElementById('adPosisi').addEventListener('change', handleAdPosisiChange);
 
-    // === LOGIN LOGIC ===
+    // ===== LOGIN =====
     function renderLogin() {
       document.getElementById('sidebarMenu').classList.add('hidden');
       document.getElementById('sidebarFooter').classList.add('hidden');
