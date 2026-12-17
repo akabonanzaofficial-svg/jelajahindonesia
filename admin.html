@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,7 +14,7 @@
   <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  
+
   <script>
     tailwind.config = {
       theme: {
@@ -35,8 +35,8 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
     h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 700; }
-    
-    .nav-link { display: flex; items-center; gap: 12px; padding: 12px 16px; border-radius: 12px; color: #57534e; font-weight: 600; transition: all 0.2s; cursor: pointer; }
+
+    .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; color: #57534e; font-weight: 600; transition: all 0.2s; cursor: pointer; }
     .nav-link:hover { background-color: #f7f5f2; color: #16a34a; }
     .nav-link.active { background-color: #f0fdf4; color: #15803d; }
 
@@ -126,7 +126,7 @@
             <option value="draft">Draft</option><option value="published">Published</option>
           </select>
         </div>
-        
+
         <div>
           <label class="block text-sm font-medium mb-2">URL Gambar Utama *</label>
           <div class="flex gap-2">
@@ -142,12 +142,12 @@
           <textarea id="postRingkasan" required rows="2" maxlength="200" placeholder="Maksimal 200 karakter agar rapi..." class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500 resize-none"></textarea>
           <p class="text-[10px] text-warm-400 text-right mt-1">Maks. 200 karakter</p>
         </div>
-        
+
         <div>
           <label class="block text-sm font-medium mb-2">Isi Artikel *</label>
           <div id="editorContainer" class="bg-white rounded-xl"><div id="editor"></div></div>
         </div>
-        
+
         <div id="formError" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl"></div>
         <div class="flex gap-3 justify-end pt-4 border-t border-warm-200 sticky bottom-0 bg-white">
           <button type="button" id="previewBtn" class="px-5 py-2.5 bg-warm-100 text-warm-700 text-sm font-semibold rounded-xl hover:bg-warm-200 transition-all">👁 Preview</button>
@@ -255,7 +255,7 @@
     </div>
   </div>
 
-  <!-- Modal Preview (Artikel & Iklan) -->
+  <!-- Modal Preview -->
   <div id="previewModal" class="hidden fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full my-8 border border-warm-200 max-h-[90vh] overflow-y-auto">
       <div class="sticky top-0 flex items-center justify-between p-4 border-b border-warm-200 bg-white z-10">
@@ -271,6 +271,8 @@
   <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
   <script>
     const API_URL = 'https://jelajah-api.akabonanza-official.workers.dev';
+    const FALLBACK_IMG = 'https://images.pexels.com/photos/2166553/pexels-photo-2166553.jpeg?auto=compress&cs=tinysrgb&w=400';
+
     const api = {
       getToken() { return localStorage.getItem('admin_token'); },
       setToken(t) { localStorage.setItem('admin_token', t); },
@@ -306,13 +308,66 @@
       deleteHero(id) { return this.request(`/hero/${id}`, { method: 'DELETE' }); },
     };
 
+    /* ============================================================
+       HELPERS
+       ============================================================ */
+    const BULAN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+
+    // Timezone-safe: parse manual untuk format YYYY-MM-DD
     const formatDate = (iso) => {
       if (!iso) return '-';
-      const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+      const s = String(iso);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        const [y, m, d] = s.split('-').map(Number);
+        return `${d} ${BULAN[m - 1]} ${y}`;
+      }
       const d = new Date(iso);
-      return `${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+      if (isNaN(d.getTime())) return '-';
+      return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
     };
+
     const escapeHtml = (str = '') => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    // Label ramah untuk tipe artikel
+    const TYPE_LABELS = {
+      'cerita': 'Cerita Perjalanan',
+      'gaya-hidup': 'Gaya Hidup',
+      'akomodasi': 'Akomodasi',
+      'newsedu': 'Tips & Trip',
+      'event': 'Event'
+    };
+
+    // Label ramah untuk posisi iklan
+    const POSITION_LABELS = {
+      'header': 'Header Billboard',
+      'hero': 'Hero Banner',
+      'feed-1': 'Feed 1',
+      'feed-2': 'Feed 2',
+      'sidebar': 'Sidebar Single',
+      'sidebar-grid': 'Sidebar Grid',
+      'in-article': 'In-Article Gambar',
+      'video-in-article': 'In-Article Video',
+      'video-sidebar': 'Sidebar Video',
+      'mobile-sticky': 'Mobile Sticky',
+      'footer-rect': 'Footer Rectangle',
+      'footer-grid': 'Footer Grid'
+    };
+
+    // Info ukuran rekomendasi per posisi
+    const POSITION_INFO = {
+      'header': 'Ukuran rekomendasi: 728x90px (leaderboard). Tampil di bawah navbar semua halaman.',
+      'hero': 'Ukuran rekomendasi: 970x250px (billboard). Tampil di bawah hero beranda.',
+      'feed-1': 'Ukuran rekomendasi: 728x90px. Tampil di antara artikel beranda.',
+      'feed-2': 'Ukuran rekomendasi: 728x90px. Tampil di antara artikel beranda.',
+      'sidebar': 'Ukuran rekomendasi: 300x250px atau 300x600px. Tampil di sidebar artikel (desktop).',
+      'sidebar-grid': 'Ukuran: 300x250px (multipleks 2x2). Tampil di sidebar artikel.',
+      'in-article': 'Ukuran rekomendasi: 728x90px. Disisipkan di tengah konten artikel.',
+      'video-in-article': 'Link YouTube (watch?v=), Vimeo, atau MP4. Disisipkan di tengah konten artikel.',
+      'video-sidebar': 'Link YouTube (watch?v=), Vimeo, atau MP4. Tampil di sidebar artikel.',
+      'mobile-sticky': 'Ukuran rekomendasi: 320x50px atau 320x100px. Menempel di bawah layar HP.',
+      'footer-rect': 'Ukuran rekomendasi: 970x250px atau 728x90px. Tampil di atas footer.',
+      'footer-grid': 'Ukuran: 300x250px (4 kotak). Tampil sebagai sponsor & mitra.'
+    };
 
     function showToast(msg, type = 'success') {
       const toast = document.getElementById('toast');
@@ -329,11 +384,11 @@
       const btn = input.nextElementSibling;
       const originalText = btn.innerHTML;
       btn.innerHTML = '⏳ Kompres...'; btn.disabled = true;
-      
+
       try {
         const options = { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: true, fileType: 'image/jpeg' };
         const compressedFile = await imageCompression(file, options);
-        
+
         btn.innerHTML = '⏳ Upload...';
 
         const url = await new Promise((resolve, reject) => {
@@ -347,15 +402,15 @@
             } catch (err) { reject(err); }
           };
           reader.onerror = () => reject(new Error('Gagal baca file'));
-          reader.readAsDataURL(compressedFile); 
+          reader.readAsDataURL(compressedFile);
         });
-        
+
         document.getElementById(targetId).value = url;
         showToast('Gambar berhasil dikompres & diupload');
-      } catch (e) { 
-        showToast('Gagal: ' + e.message, 'error'); 
-      } finally { 
-        btn.innerHTML = originalText; btn.disabled = false; input.value = ''; 
+      } catch (e) {
+        showToast('Gagal: ' + e.message, 'error');
+      } finally {
+        btn.innerHTML = originalText; btn.disabled = false; input.value = '';
       }
     }
 
@@ -381,7 +436,7 @@
             try {
               const options = { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: true, fileType: 'image/jpeg' };
               const compressedFile = await imageCompression(input.files[0], options);
-              
+
               const url = await new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = async (e) => {
@@ -409,7 +464,7 @@
     function renderDashboard() {
       const user = api.getUser();
       if (!user) return renderLogin();
-      
+
       document.getElementById('userName').textContent = user.name || user.username;
       document.getElementById('sidebarMenu').classList.remove('hidden');
       document.getElementById('sidebarFooter').classList.remove('hidden');
@@ -471,7 +526,7 @@
     function renderPostTable() {
       const table = document.getElementById('dataTable');
       if (allPosts.length === 0) return table.innerHTML = `<div class="p-12 text-center text-warm-400">Belum ada artikel.</div>`;
-      
+
       table.innerHTML = `
         <div class="hidden lg:block overflow-x-auto">
           <table class="w-full text-sm">
@@ -482,7 +537,7 @@
               ${allPosts.map(p => `
                 <tr class="border-b border-warm-100 hover:bg-warm-50">
                   <td class="p-4"><div class="font-bold text-warm-800 line-clamp-1">${escapeHtml(p.judul)}</div><div class="text-xs text-warm-400 mt-1">${formatDate(p.tanggal)}</div></td>
-                  <td class="p-4"><span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-lg">${p.tipe === 'newsedu' ? 'Tips & Trip' : p.tipe}</span></td>
+                  <td class="p-4"><span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-lg">${TYPE_LABELS[p.tipe] || p.tipe}</span></td>
                   <td class="p-4">${p.status === 'published' ? '<span class="text-green-600 font-bold text-xs">✓ Published</span>' : '<span class="text-gold-500 font-bold text-xs">◐ Draft</span>'}</td>
                   <td class="p-4 text-right">
                     <div class="flex gap-1 justify-end">
@@ -505,7 +560,7 @@
                 <div class="text-xs text-warm-400 flex items-center gap-2">
                   <span>${formatDate(p.tanggal)}</span>
                   <span class="w-1 h-1 bg-warm-300 rounded-full"></span>
-                  <span class="text-green-700 font-semibold">${p.tipe === 'newsedu' ? 'Tips & Trip' : p.tipe}</span>
+                  <span class="text-green-700 font-semibold">${TYPE_LABELS[p.tipe] || p.tipe}</span>
                 </div>
               </div>
               <div class="flex items-center justify-between">
@@ -530,7 +585,7 @@
     function renderAdTable() {
       const table = document.getElementById('dataTable');
       if (allAds.length === 0) return table.innerHTML = `<div class="p-12 text-center text-warm-400">Belum ada iklan.</div>`;
-      
+
       table.innerHTML = `
         <div class="hidden lg:block overflow-x-auto">
           <table class="w-full text-sm">
@@ -539,7 +594,7 @@
               ${allAds.map(a => `
                 <tr class="border-b border-warm-100 hover:bg-warm-50">
                   <td class="p-4"><div class="font-bold text-warm-800">${escapeHtml(a.judul)}</div><div class="text-[10px] text-blue-600 font-bold uppercase mt-1">${a.tipe === 'video' ? '🎬 Video' : '🖼️ Gambar'}</div></td>
-                  <td class="p-4"><span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-lg uppercase">${a.posisi}</span></td>
+                  <td class="p-4"><span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-lg">${POSITION_LABELS[a.posisi] || a.posisi}</span></td>
                   <td class="p-4">${a.status === 'aktif' ? '<span class="text-green-600 font-bold text-xs">✓ Aktif</span>' : '<span class="text-warm-400 font-bold text-xs">◐ Nonaktif</span>'}</td>
                   <td class="p-4 text-right">
                     <div class="flex gap-1 justify-end">
@@ -560,7 +615,7 @@
                   <div class="font-bold text-warm-800">${escapeHtml(a.judul)}</div>
                   <div class="text-[10px] text-blue-600 font-bold uppercase mt-1">${a.tipe === 'video' ? '🎬 Video' : '🖼️ Gambar'}</div>
                 </div>
-                <span class="px-2 py-1 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-lg uppercase">${a.posisi}</span>
+                <span class="px-2 py-1 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-lg">${POSITION_LABELS[a.posisi] || a.posisi}</span>
               </div>
               <div class="flex items-center justify-between mt-2">
                 <div>${a.status === 'aktif' ? '<span class="text-green-600 font-bold text-[10px] bg-green-50 px-2 py-1 rounded">✓ Aktif</span>' : '<span class="text-warm-400 font-bold text-[10px] bg-warm-100 px-2 py-1 rounded">◐ Nonaktif</span>'}</div>
@@ -581,7 +636,7 @@
     function renderHeroTable() {
       const table = document.getElementById('dataTable');
       if (allHero.length === 0) return table.innerHTML = `<div class="p-12 text-center text-warm-400">Belum ada slide hero.</div>`;
-      
+
       table.innerHTML = `
         <div class="hidden lg:block overflow-x-auto">
           <table class="w-full text-sm">
@@ -590,7 +645,7 @@
               ${allHero.map(h => `
                 <tr class="border-b border-warm-100 hover:bg-warm-50">
                   <td class="p-4 flex items-center gap-3">
-                    <img src="${escapeHtml(h.gambar)}" class="w-16 h-10 object-cover rounded border border-warm-200" />
+                    <img src="${escapeHtml(h.gambar || FALLBACK_IMG)}" alt="Slide" class="w-16 h-10 object-cover rounded border border-warm-200" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
                     <div class="font-bold text-warm-800">${escapeHtml(h.judul)}</div>
                   </td>
                   <td class="p-4 font-bold text-warm-500">${h.urutan}</td>
@@ -610,7 +665,7 @@
           ${allHero.map(h => `
             <div class="p-4 flex flex-col gap-3">
               <div class="flex gap-3 items-center">
-                <img src="${escapeHtml(h.gambar)}" class="w-20 h-12 object-cover rounded border border-warm-200" />
+                <img src="${escapeHtml(h.gambar || FALLBACK_IMG)}" alt="Slide" class="w-20 h-12 object-cover rounded border border-warm-200" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
                 <div>
                   <div class="font-bold text-warm-800 text-sm">${escapeHtml(h.judul)}</div>
                   <div class="text-xs text-warm-500 mt-1">Urutan ke-${h.urutan}</div>
@@ -631,6 +686,27 @@
       table.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => confirmDelete('hero', b.dataset.del)));
     }
 
+    // === SYNC HANDLER: Tipe Iklan ===
+    function handleAdTipeChange() {
+      const isVideo = document.getElementById('adTipe').value === 'video';
+      document.getElementById('adMediaLabel').textContent = isVideo ? 'URL Video (YouTube/Vimeo/MP4) *' : 'URL Gambar Banner *';
+      document.getElementById('adMediaHint').textContent = isVideo
+        ? 'Gunakan link YouTube (watch?v=), Vimeo, atau URL MP4 langsung.'
+        : 'Gunakan ukuran horizontal (728x90) untuk Header/Feed, dan kotak (300x250) untuk Sidebar/Grid.';
+      const btn = document.getElementById('btnUploadAd');
+      if (btn) btn.style.display = isVideo ? 'none' : '';
+    }
+
+    // === SYNC HANDLER: Posisi Iklan ===
+    function handleAdPosisiChange() {
+      const pos = document.getElementById('adPosisi').value;
+      const el = document.getElementById('adPosisiInfo');
+      if (!el) return;
+      const info = POSITION_INFO[pos];
+      if (info) { el.textContent = info; el.classList.remove('hidden'); }
+      else { el.classList.add('hidden'); }
+    }
+
     // === FORM HANDLERS ===
     function openAddPostModal() {
       document.getElementById('postForm').reset(); document.getElementById('postId').value = '';
@@ -640,6 +716,7 @@
       initQuill(); quill.root.innerHTML = '';
       document.getElementById('postModal').classList.remove('hidden');
     }
+
     function openEditPostModal(id) {
       const p = allPosts.find(x => x.id === id); if (!p) return;
       document.getElementById('postForm').reset();
@@ -658,12 +735,15 @@
     }
 
     function openAddAdModal() {
-      document.getElementById('adForm').reset(); document.getElementById('adId').value = '';
+      document.getElementById('adForm').reset();
+      document.getElementById('adId').value = '';
       document.getElementById('adModalTitle').textContent = 'Tambah Iklan';
       document.getElementById('adFormError').classList.add('hidden');
-      document.getElementById('adPosisiInfo').classList.add('hidden');
       document.getElementById('adModal').classList.remove('hidden');
+      handleAdTipeChange();
+      handleAdPosisiChange();
     }
+
     function openEditAdModal(id) {
       const a = allAds.find(x => x.id === id); if (!a) return;
       document.getElementById('adForm').reset();
@@ -677,6 +757,9 @@
       document.getElementById('adModalTitle').textContent = 'Edit Iklan';
       document.getElementById('adFormError').classList.add('hidden');
       document.getElementById('adModal').classList.remove('hidden');
+      // Sync UI setelah nilai di-set
+      handleAdTipeChange();
+      handleAdPosisiChange();
     }
 
     function openAddHeroModal() {
@@ -686,17 +769,17 @@
       document.getElementById('heroFormError').classList.add('hidden');
       document.getElementById('heroModal').classList.remove('hidden');
     }
-    
+
     function openEditHeroModal(id) {
       const h = allHero.find(x => x.id === id); if (!h) return;
       document.getElementById('heroForm').reset();
       document.getElementById('heroId').value = h.id;
       document.getElementById('heroGambar').value = h.gambar;
       document.getElementById('heroJudul').value = h.judul;
-      
+
       const ketEl = document.getElementById('heroKeterangan');
-      if(ketEl) ketEl.value = h.keterangan || '';
-      
+      if (ketEl) ketEl.value = h.keterangan || '';
+
       document.getElementById('heroUrutan').value = h.urutan;
       document.getElementById('heroStatus').value = h.status;
       document.getElementById('heroModalTitle').textContent = 'Edit Slide Hero';
@@ -722,8 +805,8 @@
       const id = document.getElementById('postId').value;
       const data = {
         judul: document.getElementById('postJudul').value.trim(), penulis: document.getElementById('postPenulis').value.trim(),
-        tipe: document.getElementById('postTipe').value, tanggal: document.getElementById('postTanggal').value, 
-        status: document.getElementById('postStatus').value, gambar: document.getElementById('postGambar').value.trim(), 
+        tipe: document.getElementById('postTipe').value, tanggal: document.getElementById('postTanggal').value,
+        status: document.getElementById('postStatus').value, gambar: document.getElementById('postGambar').value.trim(),
         ringkasan: document.getElementById('postRingkasan').value.trim(), isi: quill.root.innerHTML,
       };
       const btn = document.getElementById('saveBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
@@ -739,8 +822,8 @@
       e.preventDefault();
       const id = document.getElementById('adId').value;
       const data = {
-        judul: document.getElementById('adJudul').value.trim(), tipe: document.getElementById('adTipe').value, 
-        gambar: document.getElementById('adGambar').value.trim(), link: document.getElementById('adLink').value.trim(), 
+        judul: document.getElementById('adJudul').value.trim(), tipe: document.getElementById('adTipe').value,
+        gambar: document.getElementById('adGambar').value.trim(), link: document.getElementById('adLink').value.trim(),
         posisi: document.getElementById('adPosisi').value, status: document.getElementById('adStatus').value,
       };
       const btn = document.getElementById('adSaveBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
@@ -755,12 +838,27 @@
     document.getElementById('heroForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('heroId').value;
+      const status = document.getElementById('heroStatus').value;
+
+      // Validasi: maks 5 slide aktif
+      if (status === 'aktif') {
+        const otherActive = allHero.filter(h => h.status === 'aktif' && h.id !== id).length;
+        const current = id ? allHero.find(h => h.id === id) : null;
+        const willAddNewActive = !id || (current && current.status !== 'aktif');
+        if (willAddNewActive && otherActive >= 5) {
+          const errEl = document.getElementById('heroFormError');
+          errEl.textContent = 'Maksimal 5 slide hero aktif. Nonaktifkan salah satu terlebih dahulu.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+
       const data = {
-        gambar: document.getElementById('heroGambar').value.trim(), 
+        gambar: document.getElementById('heroGambar').value.trim(),
         judul: document.getElementById('heroJudul').value.trim(),
-        keterangan: document.getElementById('heroKeterangan').value.trim(), 
-        urutan: parseInt(document.getElementById('heroUrutan').value), 
-        status: document.getElementById('heroStatus').value,
+        keterangan: document.getElementById('heroKeterangan').value.trim(),
+        urutan: parseInt(document.getElementById('heroUrutan').value),
+        status,
       };
       const btn = document.getElementById('heroSaveBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
@@ -773,9 +871,16 @@
 
     // === PREVIEW & MODAL CLOSE ===
     document.getElementById('previewBtn').addEventListener('click', () => {
-      const data = { judul: document.getElementById('postJudul').value, penulis: document.getElementById('postPenulis').value, tanggal: document.getElementById('postTanggal').value, gambar: document.getElementById('postGambar').value, ringkasan: document.getElementById('postRingkasan').value, isi: quill.root.innerHTML };
+      const data = {
+        judul: document.getElementById('postJudul').value,
+        penulis: document.getElementById('postPenulis').value,
+        tanggal: document.getElementById('postTanggal').value,
+        gambar: document.getElementById('postGambar').value,
+        ringkasan: document.getElementById('postRingkasan').value,
+        isi: quill.root.innerHTML
+      };
       document.getElementById('previewTitle').textContent = '👁 Preview Artikel';
-      document.getElementById('previewContent').innerHTML = `<h1 class="text-2xl md:text-3xl font-extrabold mb-2">${escapeHtml(data.judul)}</h1><div class="text-sm text-warm-500 mb-4">${formatDate(data.tanggal)} • ${escapeHtml(data.penulis)}</div>${data.gambar ? `<img src="${escapeHtml(data.gambar)}" class="w-full h-48 md:h-64 object-cover rounded-xl mb-6" />` : ''}<p class="italic text-warm-500 mb-6">${escapeHtml(data.ringkasan)}</p><div class="prose max-w-none text-sm md:text-base">${data.isi}</div>`;
+      document.getElementById('previewContent').innerHTML = `<h1 class="text-2xl md:text-3xl font-extrabold mb-2">${escapeHtml(data.judul)}</h1><div class="text-sm text-warm-500 mb-4">${formatDate(data.tanggal)} • ${escapeHtml(data.penulis)}</div>${data.gambar ? `<img src="${escapeHtml(data.gambar)}" class="w-full h-48 md:h-64 object-cover rounded-xl mb-6" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />` : ''}<p class="italic text-warm-500 mb-6">${escapeHtml(data.ringkasan)}</p><div class="prose max-w-none text-sm md:text-base">${data.isi}</div>`;
       document.getElementById('previewModal').classList.remove('hidden');
     });
 
@@ -785,14 +890,14 @@
       const mediaUrl = document.getElementById('adGambar').value;
       const link = document.getElementById('adLink').value || '#';
       if (!mediaUrl) return showToast('Masukkan URL gambar/video dulu', 'error');
-      
+
       let mediaHtml = '';
       if (tipe === 'video') {
         let videoUrl = mediaUrl;
         if (videoUrl.includes('youtube.com/watch')) videoUrl = videoUrl.replace('watch?v=', 'embed/');
         mediaHtml = `<div class="rounded-xl overflow-hidden bg-black w-full max-w-sm mx-auto aspect-video"><iframe src="${escapeHtml(videoUrl)}" class="w-full h-full" frameborder="0" allowfullscreen></iframe></div>`;
       } else {
-        mediaHtml = `<a href="${escapeHtml(link)}" target="_blank" class="block rounded-xl overflow-hidden border border-warm-200 shadow-sm bg-white mx-auto w-fit"><img src="${escapeHtml(mediaUrl)}" class="w-full max-h-[200px] object-contain" /></a>`;
+        mediaHtml = `<a href="${escapeHtml(link)}" target="_blank" class="block rounded-xl overflow-hidden border border-warm-200 shadow-sm bg-white mx-auto w-fit"><img src="${escapeHtml(mediaUrl)}" class="w-full max-h-[200px] object-contain" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" /></a>`;
       }
       document.getElementById('previewTitle').textContent = '👁 Preview Iklan';
       document.getElementById('previewContent').innerHTML = `<div class="text-center bg-warm-50 p-6 rounded-xl border border-warm-200"><div class="text-[10px] text-warm-400 uppercase tracking-widest mb-3 font-semibold">Iklan</div>${mediaHtml}<div class="mt-3 text-sm font-bold text-warm-800">${escapeHtml(judul)}</div></div>`;
@@ -803,9 +908,9 @@
     document.getElementById('modalClose').addEventListener('click', () => document.getElementById('postModal').classList.add('hidden'));
     document.getElementById('adModalClose').addEventListener('click', () => document.getElementById('adModal').classList.add('hidden'));
     document.getElementById('heroModalClose').addEventListener('click', () => document.getElementById('heroModal').classList.add('hidden'));
-    
-    document.getElementById('logoutBtn').addEventListener('click', () => { if(confirm('Logout?')) { api.clearToken(); location.reload(); } });
-    
+
+    document.getElementById('logoutBtn').addEventListener('click', () => { if (confirm('Logout?')) { api.clearToken(); location.reload(); } });
+
     // Sidebar Mobile Toggle
     document.getElementById('openSidebar').addEventListener('click', () => document.getElementById('sidebar').classList.remove('-translate-x-full'));
     document.addEventListener('click', (e) => {
@@ -815,6 +920,10 @@
         sidebar.classList.add('-translate-x-full');
       }
     });
+
+    // === LISTENER SYNC: Tipe & Posisi Iklan ===
+    document.getElementById('adTipe').addEventListener('change', handleAdTipeChange);
+    document.getElementById('adPosisi').addEventListener('change', handleAdPosisiChange);
 
     // === LOGIN LOGIC ===
     function renderLogin() {
