@@ -172,18 +172,20 @@
             <li><a href="/event" data-link class="footer-link text-warm-600 hover:text-green-600">Event</a></li>
           </ul>
         </div>
+        <!-- KOLOM DINAMIS: semua halaman statis aktif -->
         <div class="text-center md:text-left">
-          <h4 class="text-black text-sm font-bold uppercase tracking-wider mb-4">Tentang</h4>
-          <ul class="space-y-3">
+          <h4 class="text-black text-sm font-bold uppercase tracking-wider mb-4">Informasi</h4>
+          <ul id="footerPagesList" class="space-y-3">
             <li><a href="/tentang" data-link class="footer-link text-warm-600 hover:text-green-600">Tentang Kami</a></li>
             <li><a href="/tim" data-link class="footer-link text-warm-600 hover:text-green-600">Tim Redaksi</a></li>
             <li><a href="/privasi" data-link class="footer-link text-warm-600 hover:text-green-600">Kebijakan Privasi</a></li>
             <li><a href="/syarat" data-link class="footer-link text-warm-600 hover:text-green-600">Syarat & Ketentuan</a></li>
           </ul>
         </div>
+        <!-- KOLOM KONTAK DINAMIS -->
         <div class="text-center md:text-left">
           <h4 class="text-black text-sm font-bold uppercase tracking-wider mb-4">Kontak</h4>
-          <ul class="space-y-3">
+          <ul id="footerKontakList" class="space-y-3">
             <li><a href="mailto:halo@jelajahindonesia.id" class="footer-link text-warm-600 hover:text-green-600">halo@jelajahindonesia.id</a></li>
             <li><a href="tel:+622112345678" class="footer-link text-warm-600 hover:text-green-600">+62 21 1234 5678</a></li>
             <li class="footer-link text-warm-600">Jakarta, Indonesia</li>
@@ -210,14 +212,13 @@
     const PageService = {
       _cache: null,
       _cacheTime: 0,
-      CACHE_TTL: 60000, // 1 menit
-      async getAll() {
+      CACHE_TTL: 10000, // 10 detik
+      async getAll(force = false) {
         const now = Date.now();
-        if (this._cache && (now - this._cacheTime) < this.CACHE_TTL) return this._cache;
+        if (!force && this._cache && (now - this._cacheTime) < this.CACHE_TTL) return this._cache;
 
-        // 1. Coba API (publik, tanpa auth)
         try {
-          const res = await fetch(`${API_URL}/pages`);
+          const res = await fetch(`${API_URL}/pages?t=${now}`);
           if (res.ok) {
             const data = await res.json();
             const list = Array.isArray(data) ? data : (data.data || []);
@@ -225,11 +226,10 @@
             this._cacheTime = now;
             return this._cache;
           }
-        } catch (e) { /* lanjut ke fallback */ }
+        } catch (e) { /* lanjut fallback */ }
 
-        // 2. Fallback: /data/pages.json (statis di repo)
         try {
-          const res = await fetch('/data/pages.json');
+          const res = await fetch('/data/pages.json?t=' + now);
           if (res.ok) {
             const data = await res.json();
             this._cache = data.filter(p => p.status === 'aktif').sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
@@ -405,6 +405,61 @@
       }
       window.open(urls[platform], '_blank', 'width=600,height=500');
     };
+
+    /* ============================================================
+       DYNAMIC FOOTER (Halaman + Kontak)
+       ============================================================ */
+    async function renderDynamicFooter(force = false) {
+      try {
+        const pages = await PageService.getAll(force);
+
+        // 1. Kolom "Informasi" — semua halaman aktif
+        const pagesList = document.getElementById('footerPagesList');
+        if (pagesList && pages.length > 0) {
+          pagesList.innerHTML = pages.map(p => `
+            <li><a href="/${escapeHtml(p.slug)}" data-link class="footer-link text-warm-600 hover:text-green-600">${escapeHtml(p.judul)}</a></li>
+          `).join('');
+        }
+
+        // 2. Kolom "Kontak" — dari halaman slug "kontak" / "contact"
+        const kontakList = document.getElementById('footerKontakList');
+        if (kontakList) {
+          const kontakPage = pages.find(p => p.slug === 'kontak' || p.slug === 'contact');
+          if (kontakPage) {
+            let email = kontakPage.kontakEmail || '';
+            let telepon = kontakPage.kontakTelepon || '';
+            let alamat = kontakPage.kontakAlamat || '';
+            const rawIsi = kontakPage.isi || '';
+
+            // Fallback parse dari isi halaman jika field kosong
+            if (!email) {
+              const m = rawIsi.match(/mailto:([^"'<>\s]+)|([\w.+-]+@[\w-]+\.[\w.-]+)/);
+              if (m) email = m[1] || m[2];
+            }
+            if (!telepon) {
+              const m = rawIsi.match(/(?:\+62|62|0)[\d\s-]{7,15}\d/);
+              if (m) telepon = m[0].trim();
+            }
+            if (!alamat) {
+              const strip = String(rawIsi).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+              const m = strip.match(/alamat\s*[:\-]?\s*([^.]+)/i);
+              if (m) alamat = m[1].trim();
+              else if (!email && !telepon && strip) alamat = strip.slice(0, 80);
+            }
+
+            const items = [];
+            if (email) items.push(`<li><a href="mailto:${escapeHtml(email)}" class="footer-link text-warm-600 hover:text-green-600">${escapeHtml(email)}</a></li>`);
+            if (telepon) items.push(`<li><a href="tel:${escapeHtml(telepon.replace(/[\s-]+/g, ''))}" class="footer-link text-warm-600 hover:text-green-600">${escapeHtml(telepon)}</a></li>`);
+            if (alamat) items.push(`<li class="footer-link text-warm-600">${escapeHtml(alamat)}</li>`);
+
+            if (items.length > 0) {
+              items.push(`<li class="pt-1"><a href="/${escapeHtml(kontakPage.slug)}" data-link class="text-xs font-semibold text-green-600 hover:underline">Lihat halaman Kontak →</a></li>`);
+              kontakList.innerHTML = items.join('');
+            }
+          }
+        }
+      } catch (e) { /* silent */ }
+    }
 
     /* ============================================================
        COMPONENTS
@@ -686,7 +741,7 @@
     };
 
     /* ============================================================
-       PAGE DETAIL VIEW — Halaman Statis (Tentang, Tim, Privasi, dll)
+       PAGE DETAIL VIEW
        ============================================================ */
     const PageDetailView = {
       render(page, allPages) {
@@ -786,7 +841,6 @@
             const id = path.split('/')[2];
             View = { render: () => ArticleDetailView.render(id), afterRender: () => ArticleDetailView.afterRender() };
           } else {
-            // Cek halaman statis berdasarkan slug
             const slug = path.replace(/^\/+|\/+$/g, '');
             if (slug && !slug.includes('/')) {
               try {
@@ -813,6 +867,7 @@
           if (typeof View.afterRender === 'function') await View.afterRender();
           await renderStickyAd();
           await renderFooterAds();
+          await renderDynamicFooter();
         } catch (err) {
           app.innerHTML = `<div class="text-center py-20"><h2>Terjadi Kesalahan</h2><p>${escapeHtml(err.message)}</p></div>`;
         }
@@ -878,6 +933,7 @@
        ============================================================ */
     document.addEventListener('DOMContentLoaded', () => {
       Router.navigate(window.location.pathname);
+      renderDynamicFooter();
 
       document.addEventListener('click', (e) => {
         const link = e.target.closest('[data-link]');
