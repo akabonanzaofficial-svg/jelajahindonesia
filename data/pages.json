@@ -42,11 +42,11 @@
   {
     "slug": "kontak",
     "judul": "Kontak",
-    "isi": "<p>Email : jelajahindonesia@gmail.com</p><p>No Telepon : 087821612010</p><p><br></p><p>p</p>",
+    "isi": "<p>Email : jelajahindonesia@gmail.com</p><p>No Telepon : 087821612010</p>",
     "urutan": 5,
     "status": "aktif",
     "createdAt": "2026-12-17T02:49:25.288Z",
-    "updatedAt": "2026-12-19T12:19:54.046Z",
+    "updatedAt": "2026-12-19T12:20:21.029Z",
     "id": "page-1797475765573",
     "kontakEmail": "",
     "kontakTelepon": "",
