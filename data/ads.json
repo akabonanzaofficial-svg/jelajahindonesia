@@ -198,5 +198,15 @@
     "status": "aktif",
     "createdAt": "2026-12-23T04:37:24.091Z",
     "id": "ad-1798000642318"
+  },
+  {
+    "judul": "Chrismas Merah",
+    "tipe": "gambar",
+    "gambar": "/assets/uploads/img-1798001719420.jpg",
+    "link": "#",
+    "posisi": "footer-grid",
+    "status": "aktif",
+    "createdAt": "2026-12-23T04:55:37.660Z",
+    "id": "ad-1798001735856"
   }
 ]
