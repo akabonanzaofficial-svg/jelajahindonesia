@@ -188,5 +188,15 @@
     "status": "aktif",
     "createdAt": "2026-12-09T01:57:14.741Z",
     "id": "ad-1796781435522"
+  },
+  {
+    "judul": "New Year's Eve Dinner",
+    "tipe": "gambar",
+    "gambar": "/assets/uploads/img-1798000620144.jpg",
+    "link": "#",
+    "posisi": "sidebar",
+    "status": "aktif",
+    "createdAt": "2026-12-23T04:37:24.091Z",
+    "id": "ad-1798000642318"
   }
 ]
