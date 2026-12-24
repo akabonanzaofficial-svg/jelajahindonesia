@@ -1013,7 +1013,7 @@
 
       const renderGridItems = (list) => list.map(ad => `
         <a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener sponsored"
-           class="block overflow-hidden border border-warm-200 hover:border-green-400 transition-all shadow-sm bg-white aspect-square group">
+           class="block overflow-hidden border border-warm-200 hover:border-green-400 transition-all shadow-sm bg-white aspect-[6/5] group">
           <img src="${escapeHtml(ad.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(ad.judul)}"
                loading="lazy"
                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
