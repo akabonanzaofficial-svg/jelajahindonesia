@@ -60,9 +60,9 @@
     </div>
 
     <div id="sidebarMenu" class="flex-1 overflow-y-auto p-4 space-y-2 hidden">
-      <div data-tab="posts" class="nav-link active"><span class="text-xl">📝</span> Artikel dan Berita</div>
-      <div data-tab="ads" class="nav-link"><span class="text-xl">📢</span> Banner Iklan</div>
-      <div data-tab="pages" class="nav-link"><span class="text-xl">📄</span> Tentang</div>
+      <div data-tab="posts" class="nav-link active"><span class="text-xl">📝</span> Artikel</div>
+      <div data-tab="pages" class="nav-link"><span class="text-xl">📄</span> Halaman</div>
+      <div data-tab="ads" class="nav-link"><span class="text-xl">📢</span> Iklan</div>
       <div data-tab="hero" class="nav-link"><span class="text-xl">🖼️</span> Slider Hero</div>
     </div>
 
@@ -125,6 +125,14 @@
           </div>
           <p class="text-xs text-warm-400 mt-1">Maksimal ukuran gambar 2MB.</p>
         </div>
+
+        <!-- FITUR BARU: Keterangan Gambar (Opsional) -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Keterangan Gambar (Opsional)</label>
+          <input type="text" id="postCaption" placeholder="cth: Pemandangan Bromo saat matahari terbit" maxlength="150" class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500" />
+          <p class="text-xs text-warm-400 mt-1">Kosongkan jika tidak perlu caption. Maks. 150 karakter.</p>
+        </div>
+
         <div>
           <label class="block text-sm font-medium mb-2">Ringkasan *</label>
           <textarea id="postRingkasan" required rows="2" maxlength="200" placeholder="Maksimal 200 karakter agar rapi..." class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500 resize-none"></textarea>
@@ -172,7 +180,6 @@
           </div>
         </div>
 
-        <!-- FITUR BARU: Info Kontak Footer -->
         <div class="p-4 bg-warm-50 rounded-xl border border-warm-200 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <label class="text-sm font-semibold text-warm-700">📞 Info Kontak Footer (Opsional)</label>
@@ -388,7 +395,6 @@
       'footer-grid':'Ukuran: 300x250px (4 kotak). Tampil sebagai sponsor & mitra.'
     };
 
-    // ===== 5 HALAMAN DEFAULT (termasuk Kontak) =====
     const DEFAULT_PAGES = [
       {
         slug: 'tentang', judul: 'Tentang Kami', urutan: 1, status: 'aktif',
@@ -631,7 +637,6 @@
       table.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => confirmDelete('pages', b.dataset.del)));
     }
 
-    // ===== SEED DEFAULT PAGES =====
     async function seedDefaultPages() {
       if (!confirm('Buat 5 halaman default (Tentang Kami, Tim Redaksi, Kebijakan Privasi, Syarat & Ketentuan, Kontak)?\n\nHalaman dengan slug yang sama tidak akan ditimpa.')) return;
       try {
@@ -820,6 +825,7 @@
     function openAddPostModal() {
       document.getElementById('postForm').reset(); document.getElementById('postId').value = '';
       document.getElementById('postTanggal').value = new Date().toISOString().split('T')[0];
+      document.getElementById('postCaption').value = '';
       document.getElementById('modalTitle').textContent = 'Tambah Artikel';
       document.getElementById('formError').classList.add('hidden');
       initQuill(); quill.root.innerHTML = '';
@@ -835,6 +841,7 @@
       document.getElementById('postTanggal').value = p.tanggal;
       document.getElementById('postStatus').value = p.status || 'draft';
       document.getElementById('postGambar').value = p.gambar;
+      document.getElementById('postCaption').value = p.caption || '';
       document.getElementById('postRingkasan').value = p.ringkasan;
       document.getElementById('modalTitle').textContent = 'Edit Artikel';
       document.getElementById('formError').classList.add('hidden');
@@ -940,6 +947,7 @@
         judul: document.getElementById('postJudul').value.trim(), penulis: document.getElementById('postPenulis').value.trim(),
         tipe: document.getElementById('postTipe').value, tanggal: document.getElementById('postTanggal').value,
         status: document.getElementById('postStatus').value, gambar: document.getElementById('postGambar').value.trim(),
+        caption: document.getElementById('postCaption').value.trim(),
         ringkasan: document.getElementById('postRingkasan').value.trim(), isi: quill.root.innerHTML,
       };
       const btn = document.getElementById('saveBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
@@ -1028,7 +1036,6 @@
       finally { btn.disabled = false; btn.textContent = 'Simpan Slide'; }
     });
 
-    // Auto-slug dari judul halaman
     document.getElementById('pageJudul').addEventListener('input', (e) => {
       const slugInput = document.getElementById('pageSlug');
       if (!slugInput.dataset.touched) {
@@ -1045,9 +1052,18 @@
 
     // ===== PREVIEW & CLOSE =====
     document.getElementById('previewBtn').addEventListener('click', () => {
-      const data = { judul: document.getElementById('postJudul').value, penulis: document.getElementById('postPenulis').value, tanggal: document.getElementById('postTanggal').value, gambar: document.getElementById('postGambar').value, ringkasan: document.getElementById('postRingkasan').value, isi: quill.root.innerHTML };
+      const data = {
+        judul: document.getElementById('postJudul').value,
+        penulis: document.getElementById('postPenulis').value,
+        tanggal: document.getElementById('postTanggal').value,
+        gambar: document.getElementById('postGambar').value,
+        caption: document.getElementById('postCaption').value,
+        ringkasan: document.getElementById('postRingkasan').value,
+        isi: quill.root.innerHTML
+      };
+      const captionHtml = data.caption ? `<p class="text-[11px] text-warm-400 text-center italic mb-4">${escapeHtml(data.caption)}</p>` : '';
       document.getElementById('previewTitle').textContent = '👁 Preview Artikel';
-      document.getElementById('previewContent').innerHTML = `<h1 class="text-2xl md:text-3xl font-extrabold mb-2">${escapeHtml(data.judul)}</h1><div class="text-sm text-warm-500 mb-4">${formatDate(data.tanggal)} • ${escapeHtml(data.penulis)}</div>${data.gambar ? `<img src="${escapeHtml(data.gambar)}" class="w-full h-48 md:h-64 object-cover rounded-xl mb-6" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />` : ''}<p class="italic text-warm-500 mb-6">${escapeHtml(data.ringkasan)}</p><div class="prose max-w-none text-sm md:text-base">${data.isi}</div>`;
+      document.getElementById('previewContent').innerHTML = `<h1 class="text-2xl md:text-3xl font-extrabold mb-2">${escapeHtml(data.judul)}</h1><div class="text-sm text-warm-500 mb-4">${formatDate(data.tanggal)} • ${escapeHtml(data.penulis)}</div>${data.gambar ? `<img src="${escapeHtml(data.gambar)}" class="w-full h-48 md:h-64 object-cover rounded-xl ${data.caption ? 'mb-1' : 'mb-6'}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />${captionHtml}` : ''}<p class="italic text-warm-500 mb-6">${escapeHtml(data.ringkasan)}</p><div class="prose max-w-none text-sm md:text-base">${data.isi}</div>`;
       document.getElementById('previewModal').classList.remove('hidden');
     });
 
