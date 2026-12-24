@@ -90,6 +90,17 @@
     .prose a { color: #15803d; text-decoration: underline; text-underline-offset: 2px; }
     .prose a:hover { color: #16a34a; }
     .prose strong { font-weight: 700; color: #292524; }
+
+    /* Baca Juga inline link style */
+    .prose .baca-juga-inline {
+      font-size: .875rem;
+      line-height: 1.5;
+      color: #78716c;
+      margin: 1rem 0;
+      padding-left: 1rem;
+      border-left: 3px solid #22c55e;
+    }
+
     .skeleton { background: linear-gradient(90deg, #ebe7e1 0%, #f7f5f2 50%, #ebe7e1 100%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
     @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
     #backToTop { transform: translateY(100px); opacity: 0; pointer-events: none; transition: all .3s; }
@@ -410,6 +421,67 @@
     };
 
     /* ============================================================
+       BACA JUGA — Auto internal link (deterministic shuffle)
+       ============================================================ */
+    function seededShuffle(arr, seed) {
+      const result = [...arr];
+      let s = Math.abs(seed) || 1;
+      for (let i = result.length - 1; i > 0; i--) {
+        s = (s * 9301 + 49297) % 233280;
+        const j = Math.floor((s / 233280) * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    async function injectBacaJuga(post, related) {
+      const prose = document.querySelector('.prose');
+      if (!prose) return;
+
+      // Paragraf dengan konten cukup (skip yang kosong/pendek)
+      const paragraphs = Array.from(prose.querySelectorAll('p'))
+        .filter(p => p.textContent.trim().length > 20);
+      if (paragraphs.length < 4) return; // artikel terlalu pendek
+
+      // Pool: semua artikel published, exclude current + related
+      let all;
+      try { all = await DataService.getIndex(); } catch { return; }
+      const relatedIds = new Set((related || []).map(r => r.id));
+      const pool = all.filter(p =>
+        p.status === 'published' &&
+        p.id !== post.id &&
+        !relatedIds.has(p.id)
+      );
+      if (pool.length === 0) return;
+
+      // Deterministic shuffle berdasarkan post.id
+      const seed = String(post.id).split('').reduce((a, c) => ((a << 5) - a) + c.charCodeAt(0), 0) || 1;
+      const shuffled = seededShuffle(pool, seed);
+      const picks = shuffled.slice(0, 2);
+      if (picks.length === 0) return;
+
+      const buildLink = (article) => {
+        const p = document.createElement('p');
+        p.className = 'baca-juga-inline';
+        p.innerHTML = `Baca juga: <a href="/artikel/${escapeHtml(article.id)}" data-link>${escapeHtml(article.judul)}</a>`;
+        return p;
+      };
+
+      // Posisi 1: setelah paragraf ke-2 (spread ~25%)
+      const pos1 = Math.min(1, paragraphs.length - 1);
+      paragraphs[pos1].insertAdjacentElement('afterend', buildLink(picks[0]));
+
+      // Posisi 2: ~60% (spread)
+      if (picks[1]) {
+        let pos2 = Math.floor(paragraphs.length * 0.6);
+        pos2 = Math.max(pos1 + 1, Math.min(pos2, paragraphs.length - 1));
+        if (pos2 > pos1) {
+          paragraphs[pos2].insertAdjacentElement('afterend', buildLink(picks[1]));
+        }
+      }
+    }
+
+    /* ============================================================
        DYNAMIC FOOTER (Halaman + Kontak)
        ============================================================ */
     async function renderDynamicFooter(force = false) {
@@ -632,10 +704,17 @@
     const EventView = createListView('event', 'Event Nusantara', 'Festival dan pertemuan budaya.', 'green');
 
     const ArticleDetailView = {
+      _currentPost: null,
+      _currentRelated: [],
       async render(id) {
         const post = await DataService.getPost(id);
         if (!post) return NotFoundView.render();
         const related = await DataService.getRelated(post, 3);
+
+        // Simpan untuk afterRender
+        this._currentPost = post;
+        this._currentRelated = related;
+
         const backPath = post.tipe === 'cerita' ? '/cerita' : post.tipe === 'gaya-hidup' ? '/gaya-hidup' : post.tipe === 'akomodasi' ? '/akomodasi' : post.tipe === 'newsedu' ? '/tips-trip' : post.tipe === 'event' ? '/event' : '/';
         const backLabel = post.tipe === 'cerita' ? 'Cerita' : post.tipe === 'gaya-hidup' ? 'Gaya Hidup' : post.tipe === 'akomodasi' ? 'Akomodasi' : post.tipe === 'newsedu' ? 'Tips & Trip' : post.tipe === 'event' ? 'Event' : 'Beranda';
         const currentUrl = `https://jelajahindonesia.com/artikel/${post.id}`;
@@ -736,6 +815,11 @@
               children[targetIndex].insertAdjacentElement('afterend', d);
             }
           }
+        }
+
+        // NEW: Baca Juga auto internal link (2 spread)
+        if (this._currentPost) {
+          await injectBacaJuga(this._currentPost, this._currentRelated);
         }
       }
     };
@@ -914,14 +998,14 @@
       const footerAds = await AdsService.getByPosition('footer-grid');
       const rectAds = await AdsService.getByPosition('footer-rect');
 
-      // === Footer Rectangle: stack vertikal unlimited ===
+      // Footer Rectangle: stack vertikal unlimited
       if (rect) {
         rect.innerHTML = rectAds.length > 0
           ? rectAds.map(ad => `<div class="mb-3 last:mb-0">${AdComponent(ad)}</div>`).join('')
           : '';
       }
 
-      // === Footer Grid: 20 max soft cap, expand button jika > 20 ===
+      // Footer Grid: 20 max soft cap, expand button jika > 20
       const MAX_INITIAL = 20;
       const countEl = document.getElementById('footerAdCount');
       const moreWrap = document.getElementById('footerAdMore');
@@ -944,11 +1028,9 @@
           grid.innerHTML = '';
           if (moreWrap) moreWrap.classList.add('hidden');
         } else if (total <= MAX_INITIAL) {
-          // ≤ 20 iklan → tampil semua, tombol expand tidak muncul
           grid.innerHTML = renderGridItems(footerAds);
           if (moreWrap) moreWrap.classList.add('hidden');
         } else {
-          // > 20 iklan → tampil 20 dulu + tombol expand
           grid.innerHTML = renderGridItems(footerAds.slice(0, MAX_INITIAL));
           if (moreWrap && moreBtn) {
             moreWrap.classList.remove('hidden');
