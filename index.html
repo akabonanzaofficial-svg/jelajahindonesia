@@ -177,7 +177,6 @@
             <li><a href="/event" data-link class="footer-link text-warm-600 hover:text-green-600">Event</a></li>
           </ul>
         </div>
-        <!-- KOLOM DINAMIS: semua halaman statis aktif -->
         <div class="text-center md:text-left">
           <h4 class="text-black text-sm font-bold uppercase tracking-wider mb-4">Informasi</h4>
           <ul id="footerPagesList" class="space-y-3">
@@ -187,7 +186,6 @@
             <li><a href="/syarat" data-link class="footer-link text-warm-600 hover:text-green-600">Syarat & Ketentuan</a></li>
           </ul>
         </div>
-        <!-- KOLOM KONTAK DINAMIS -->
         <div class="text-center md:text-left">
           <h4 class="text-black text-sm font-bold uppercase tracking-wider mb-4">Kontak</h4>
           <ul id="footerKontakList" class="space-y-3">
@@ -217,7 +215,7 @@
     const PageService = {
       _cache: null,
       _cacheTime: 0,
-      CACHE_TTL: 10000, // 10 detik
+      CACHE_TTL: 10000,
       async getAll(force = false) {
         const now = Date.now();
         if (!force && this._cache && (now - this._cacheTime) < this.CACHE_TTL) return this._cache;
@@ -418,7 +416,6 @@
       try {
         const pages = await PageService.getAll(force);
 
-        // 1. Kolom "Informasi" — semua halaman aktif
         const pagesList = document.getElementById('footerPagesList');
         if (pagesList && pages.length > 0) {
           pagesList.innerHTML = pages.map(p => `
@@ -426,7 +423,6 @@
           `).join('');
         }
 
-        // 2. Kolom "Kontak" — dari halaman slug "kontak" / "contact"
         const kontakList = document.getElementById('footerKontakList');
         if (kontakList) {
           const kontakPage = pages.find(p => p.slug === 'kontak' || p.slug === 'contact');
@@ -436,7 +432,6 @@
             let alamat = kontakPage.kontakAlamat || '';
             const rawIsi = kontakPage.isi || '';
 
-            // Fallback parse dari isi halaman jika field kosong
             if (!email) {
               const m = rawIsi.match(/mailto:([^"'<>\s]+)|([\w.+-]+@[\w-]+\.[\w.-]+)/);
               if (m) email = m[1] || m[2];
@@ -663,10 +658,9 @@
                 <span>${formatDate(post.tanggal)}</span> • <span>${getReadingTime(post)}</span> • <span class="font-semibold text-warm-600">${escapeHtml(post.penulis)}</span>
               </div>
 
-             <div class="mb-4">
-              <img src="${escapeHtml(post.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(post.caption || post.judul)}" 
-              class="w-full h-auto max-h-[500px] object-cover rounded-xl ${post.caption ? 'mb-1' : ''}" ... />
-              ${post.caption ? `<p class="text-[10px] text-warm-400 text-center italic">${escapeHtml(post.caption)}</p>` : ''}
+              <div class="mb-4">
+                <img src="${escapeHtml(post.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(post.caption || post.judul)}" class="w-full h-auto max-h-[500px] object-cover rounded-xl ${post.caption ? 'mb-1' : ''}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
+                ${post.caption ? `<p class="text-[10px] text-warm-400 text-center italic">${escapeHtml(post.caption)}</p>` : ''}
               </div>
 
               <div class="flex items-center gap-2 mb-2 pb-2 border-b border-warm-200">
@@ -920,14 +914,52 @@
       const footerAds = await AdsService.getByPosition('footer-grid');
       const rectAds = await AdsService.getByPosition('footer-rect');
 
-      if (rect) rect.innerHTML = rectAds.length > 0 ? AdComponent(rectAds[0]) : '';
+      // === Footer Rectangle: stack vertikal unlimited ===
+      if (rect) {
+        rect.innerHTML = rectAds.length > 0
+          ? rectAds.map(ad => `<div class="mb-3 last:mb-0">${AdComponent(ad)}</div>`).join('')
+          : '';
+      }
+
+      // === Footer Grid: 20 max soft cap, expand button jika > 20 ===
+      const MAX_INITIAL = 20;
+      const countEl = document.getElementById('footerAdCount');
+      const moreWrap = document.getElementById('footerAdMore');
+      const moreBtn = document.getElementById('footerAdMoreBtn');
+
+      const renderGridItems = (list) => list.map(ad => `
+        <a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener sponsored"
+           class="block overflow-hidden border border-warm-200 hover:border-green-400 transition-all shadow-sm bg-white aspect-square group">
+          <img src="${escapeHtml(ad.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(ad.judul)}"
+               loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+               onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
+        </a>
+      `).join('');
 
       if (grid) {
-        grid.innerHTML = footerAds.length > 0 ? footerAds.slice(0, 4).map(ad => `
-          <a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener sponsored" class="block rounded-xl overflow-hidden border border-warm-200 hover:border-green-400 transition-colors shadow-sm bg-white aspect-square">
-            <img src="${escapeHtml(ad.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(ad.judul)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
-          </a>
-        `).join('') : '';
+        const total = footerAds.length;
+
+        if (total === 0) {
+          grid.innerHTML = '';
+          if (moreWrap) moreWrap.classList.add('hidden');
+        } else if (total <= MAX_INITIAL) {
+          // ≤ 20 iklan → tampil semua, tombol expand tidak muncul
+          grid.innerHTML = renderGridItems(footerAds);
+          if (moreWrap) moreWrap.classList.add('hidden');
+        } else {
+          // > 20 iklan → tampil 20 dulu + tombol expand
+          grid.innerHTML = renderGridItems(footerAds.slice(0, MAX_INITIAL));
+          if (moreWrap && moreBtn) {
+            moreWrap.classList.remove('hidden');
+            moreBtn.textContent = `Lihat Semua (${total}) ↓`;
+            moreBtn.onclick = () => {
+              grid.innerHTML = renderGridItems(footerAds);
+              moreWrap.classList.add('hidden');
+            };
+          }
+        }
+        if (countEl) countEl.textContent = total > 0 ? `(${total})` : '';
       }
 
       if (rectAds.length > 0 || footerAds.length > 0) section.classList.remove('hidden');
