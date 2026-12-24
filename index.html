@@ -658,9 +658,10 @@
                 <span>${formatDate(post.tanggal)}</span> • <span>${getReadingTime(post)}</span> • <span class="font-semibold text-warm-600">${escapeHtml(post.penulis)}</span>
               </div>
 
-              <div class="mb-4">
-                <img src="${escapeHtml(post.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(post.judul)}" class="w-full h-auto max-h-[500px] object-cover rounded-xl mb-1" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
-                <p class="text-[10px] text-warm-400 text-center italic">Foto: ${escapeHtml(post.judul)} (Dok. Jelajah Indonesia)</p>
+             <div class="mb-4">
+              <img src="${escapeHtml(post.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(post.caption || post.judul)}" 
+              class="w-full h-auto max-h-[500px] object-cover rounded-xl ${post.caption ? 'mb-1' : ''}" ... />
+              ${post.caption ? `<p class="text-[10px] text-warm-400 text-center italic">${escapeHtml(post.caption)}</p>` : ''}
               </div>
 
               <div class="flex items-center gap-2 mb-2 pb-2 border-b border-warm-200">
