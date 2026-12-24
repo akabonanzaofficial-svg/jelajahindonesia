@@ -161,7 +161,7 @@
           Sponsor & Mitra <span id="footerAdCount" class="text-green-600 font-extrabold"></span>
         </h3>
       </div>
-      <div id="footerAdGrid" class="grid grid-cols-1 md:grid-cols-3 gap-0.5 md:gap-2 max-w-5xl mx-auto"></div>
+      <div id="footerAdGrid" class="grid grid-cols-1 md:grid-cols-3 gap-0.5 md:gap-2 max-w-5xl mx-auto items-start"></div>
       <div id="footerAdMore" class="text-center mt-4 hidden">
         <button id="footerAdMoreBtn" class="px-5 py-2.5 bg-white border border-warm-200 text-warm-600 text-sm font-semibold rounded-full hover:bg-green-50 hover:border-green-400 transition-all"></button>
       </div>
@@ -1012,13 +1012,13 @@
       const moreBtn = document.getElementById('footerAdMoreBtn');
 
       const renderGridItems = (list) => list.map(ad => `
-        <a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener sponsored"
-           class="block overflow-hidden border border-warm-200 hover:border-green-400 transition-all shadow-sm bg-white aspect-[6/5] group">
-          <img src="${escapeHtml(ad.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(ad.judul)}"
-               loading="lazy"
-               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-               onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
-        </a>
+      <a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener sponsored"
+      class="block overflow-hidden border border-warm-200 hover:border-green-400 transition-all shadow-sm bg-white group">
+      <img src="${escapeHtml(ad.gambar || FALLBACK_IMAGE)}" alt="${escapeHtml(ad.judul)}"
+         loading="lazy"
+         class="w-full h-auto block group-hover:scale-105 transition-transform duration-300"
+         onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
+      </a>
       `).join('');
 
       if (grid) {
