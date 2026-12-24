@@ -126,7 +126,6 @@
           <p class="text-xs text-warm-400 mt-1">Maksimal ukuran gambar 2MB.</p>
         </div>
 
-        <!-- FITUR BARU: Keterangan Gambar (Opsional) -->
         <div>
           <label class="block text-sm font-medium mb-2">Keterangan Gambar (Opsional)</label>
           <input type="text" id="postCaption" placeholder="cth: Pemandangan Bromo saat matahari terbit" maxlength="150" class="w-full px-4 py-2.5 bg-warm-50 border border-warm-200 rounded-xl outline-none focus:border-green-500" />
@@ -462,6 +461,91 @@
     let currentTab = 'posts';
     let quill = null, pageQuill = null;
 
+    /* ============================================================
+       PAGINATION STATE & HELPERS
+       ============================================================ */
+    const PER_PAGE = 15;
+    let postsPage = 1;
+    let adsPage = 1;
+
+    // Sort: terbaru dibuat dulu
+    // Prioritas: createdAt → timestamp di id → tanggal
+    const sortByCreatedDesc = (arr) => [...arr].sort((a, b) => {
+      const getTime = (x) => {
+        if (x.createdAt) {
+          const t = new Date(x.createdAt).getTime();
+          if (!isNaN(t)) return t;
+        }
+        const m = String(x.id || '').match(/-(\d{10,})$/);
+        if (m) return parseInt(m[1]);
+        if (x.tanggal) {
+          const t = new Date(x.tanggal).getTime();
+          if (!isNaN(t)) return t;
+        }
+        return 0;
+      };
+      return getTime(b) - getTime(a);
+    });
+
+    // Build pagination controls
+    function buildPagination({ total, perPage, currentPage, type }) {
+      const totalPages = Math.max(1, Math.ceil(total / perPage));
+      if (totalPages <= 1) return '';
+      const fn = type === 'posts' ? 'gotoPostsPage' : 'gotoAdsPage';
+      const start = (currentPage - 1) * perPage + 1;
+      const end = Math.min(currentPage * perPage, total);
+      const label = type === 'posts' ? 'artikel' : 'iklan';
+
+      // Build page numbers dengan ellipsis
+      const pages = [];
+      if (totalPages <= 7) {
+        for (let i = 1; i <= totalPages; i++) pages.push(i);
+      } else {
+        pages.push(1);
+        if (currentPage > 3) pages.push('...');
+        const s = Math.max(2, currentPage - 1);
+        const e = Math.min(totalPages - 1, currentPage + 1);
+        for (let i = s; i <= e; i++) pages.push(i);
+        if (currentPage < totalPages - 2) pages.push('...');
+        pages.push(totalPages);
+      }
+
+      return `
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-warm-200 bg-warm-50">
+          <div class="text-xs text-warm-500">
+            Menampilkan <strong class="text-warm-700">${start}</strong>–<strong class="text-warm-700">${end}</strong> dari <strong class="text-warm-700">${total}</strong> ${label}
+          </div>
+          <div class="flex items-center gap-1 flex-wrap justify-center">
+            <button onclick="${fn}(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}
+                    class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-white border border-warm-200 text-warm-600 hover:bg-green-50 disabled:opacity-40 disabled:cursor-not-allowed transition">‹ Prev</button>
+            ${pages.map(p => {
+              if (p === '...') return `<span class="px-2 text-warm-400 text-sm">…</span>`;
+              const active = p === currentPage;
+              return `<button onclick="${fn}(${p})" class="min-w-[32px] px-3 py-1.5 rounded-lg text-sm font-semibold ${active ? 'bg-green-600 text-white' : 'bg-white border border-warm-200 text-warm-600 hover:bg-green-50'} transition">${p}</button>`;
+            }).join('')}
+            <button onclick="${fn}(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}
+                    class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-white border border-warm-200 text-warm-600 hover:bg-green-50 disabled:opacity-40 disabled:cursor-not-allowed transition">Next ›</button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.gotoPostsPage = function(page) {
+      const totalPages = Math.max(1, Math.ceil(allPosts.length / PER_PAGE));
+      if (page < 1 || page > totalPages) return;
+      postsPage = page;
+      renderPostTable();
+      document.getElementById('dataTable')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.gotoAdsPage = function(page) {
+      const totalPages = Math.max(1, Math.ceil(allAds.length / PER_PAGE));
+      if (page < 1 || page > totalPages) return;
+      adsPage = page;
+      renderAdTable();
+      document.getElementById('dataTable')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
     function initQuill() {
       if (quill) return quill;
       quill = new Quill('#editor', {
@@ -536,6 +620,9 @@
           document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
           link.classList.add('active');
           currentTab = link.dataset.tab;
+          // Reset pagination saat ganti tab
+          if (currentTab === 'posts') postsPage = 1;
+          if (currentTab === 'ads') adsPage = 1;
           const titles = { posts: 'Kelola Artikel', pages: 'Kelola Halaman', ads: 'Kelola Iklan', hero: 'Slider Hero' };
           const addLabels = { posts: '+ Artikel', pages: '+ Halaman', ads: '+ Iklan', hero: '+ Slide' };
           document.getElementById('pageTitle').textContent = titles[currentTab];
@@ -655,16 +742,24 @@
       } catch (e) { showToast('Gagal: ' + e.message, 'error'); }
     }
 
-    // ===== TABEL ARTIKEL =====
+    // ===== TABEL ARTIKEL (PAGINATED) =====
     function renderPostTable() {
       const table = document.getElementById('dataTable');
       if (allPosts.length === 0) return table.innerHTML = `<div class="p-12 text-center text-warm-400">Belum ada artikel.</div>`;
+
+      const sorted = sortByCreatedDesc(allPosts);
+      const totalPages = Math.max(1, Math.ceil(sorted.length / PER_PAGE));
+      if (postsPage > totalPages) postsPage = totalPages;
+      if (postsPage < 1) postsPage = 1;
+      const start = (postsPage - 1) * PER_PAGE;
+      const paged = sorted.slice(start, start + PER_PAGE);
+
       table.innerHTML = `
         <div class="hidden lg:block overflow-x-auto">
           <table class="w-full text-sm">
             <thead class="bg-warm-50 text-warm-600 border-b border-warm-200"><tr><th class="text-left p-4">Judul</th><th class="text-left p-4">Tipe</th><th class="text-left p-4">Status</th><th class="text-right p-4">Aksi</th></tr></thead>
             <tbody>
-              ${allPosts.map(p => `
+              ${paged.map(p => `
                 <tr class="border-b border-warm-100 hover:bg-warm-50">
                   <td class="p-4"><div class="font-bold text-warm-800 line-clamp-1">${escapeHtml(p.judul)}</div><div class="text-xs text-warm-400 mt-1">${formatDate(p.tanggal)}</div></td>
                   <td class="p-4"><span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-lg">${TYPE_LABELS[p.tipe] || p.tipe}</span></td>
@@ -680,7 +775,7 @@
           </table>
         </div>
         <div class="lg:hidden flex flex-col divide-y divide-warm-100">
-          ${allPosts.map(p => `
+          ${paged.map(p => `
             <div class="p-4 flex flex-col gap-3">
               <div>
                 <div class="font-bold text-warm-800 leading-tight mb-1">${escapeHtml(p.judul)}</div>
@@ -700,21 +795,30 @@
             </div>
           `).join('')}
         </div>
+        ${buildPagination({ total: sorted.length, perPage: PER_PAGE, currentPage: postsPage, type: 'posts' })}
       `;
       table.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEditPostModal(b.dataset.edit)));
       table.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => confirmDelete('posts', b.dataset.del)));
     }
 
-    // ===== TABEL IKLAN =====
+    // ===== TABEL IKLAN (PAGINATED) =====
     function renderAdTable() {
       const table = document.getElementById('dataTable');
       if (allAds.length === 0) return table.innerHTML = `<div class="p-12 text-center text-warm-400">Belum ada iklan.</div>`;
+
+      const sorted = sortByCreatedDesc(allAds);
+      const totalPages = Math.max(1, Math.ceil(sorted.length / PER_PAGE));
+      if (adsPage > totalPages) adsPage = totalPages;
+      if (adsPage < 1) adsPage = 1;
+      const start = (adsPage - 1) * PER_PAGE;
+      const paged = sorted.slice(start, start + PER_PAGE);
+
       table.innerHTML = `
         <div class="hidden lg:block overflow-x-auto">
           <table class="w-full text-sm">
             <thead class="bg-warm-50 text-warm-600 border-b border-warm-200"><tr><th class="text-left p-4">Judul</th><th class="text-left p-4">Posisi</th><th class="text-left p-4">Status</th><th class="text-right p-4">Aksi</th></tr></thead>
             <tbody>
-              ${allAds.map(a => `
+              ${paged.map(a => `
                 <tr class="border-b border-warm-100 hover:bg-warm-50">
                   <td class="p-4"><div class="font-bold text-warm-800">${escapeHtml(a.judul)}</div><div class="text-[10px] text-blue-600 font-bold uppercase mt-1">${a.tipe === 'video' ? '🎬 Video' : '🖼️ Gambar'}</div></td>
                   <td class="p-4"><span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-lg">${POSITION_LABELS[a.posisi] || a.posisi}</span></td>
@@ -729,7 +833,7 @@
           </table>
         </div>
         <div class="lg:hidden flex flex-col divide-y divide-warm-100">
-          ${allAds.map(a => `
+          ${paged.map(a => `
             <div class="p-4 flex flex-col gap-3">
               <div class="flex justify-between items-start">
                 <div>
@@ -748,6 +852,7 @@
             </div>
           `).join('')}
         </div>
+        ${buildPagination({ total: sorted.length, perPage: PER_PAGE, currentPage: adsPage, type: 'ads' })}
       `;
       table.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEditAdModal(b.dataset.edit)));
       table.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => confirmDelete('ads', b.dataset.del)));
@@ -952,8 +1057,12 @@
       };
       const btn = document.getElementById('saveBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
-        if (id) await api.updatePost(id, { ...data, updatedAt: new Date().toISOString() });
-        else await api.createPost({ ...data, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+        if (id) {
+          await api.updatePost(id, { ...data, updatedAt: new Date().toISOString() });
+        } else {
+          await api.createPost({ ...data, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+          postsPage = 1; // Reset ke halaman 1 agar artikel baru langsung terlihat
+        }
         showToast('Artikel tersimpan'); document.getElementById('postModal').classList.add('hidden'); loadData();
       } catch (e) { document.getElementById('formError').textContent = e.message; document.getElementById('formError').classList.remove('hidden'); }
       finally { btn.disabled = false; btn.textContent = 'Simpan'; }
@@ -998,8 +1107,12 @@
       };
       const btn = document.getElementById('adSaveBtn'); btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
-        if (id) await api.updateAd(id, data);
-        else await api.createAd({ ...data, createdAt: new Date().toISOString() });
+        if (id) {
+          await api.updateAd(id, data);
+        } else {
+          await api.createAd({ ...data, createdAt: new Date().toISOString() });
+          adsPage = 1; // Reset ke halaman 1 agar iklan baru langsung terlihat
+        }
         showToast('Iklan tersimpan'); document.getElementById('adModal').classList.add('hidden'); loadData();
       } catch (e) { document.getElementById('adFormError').textContent = e.message; document.getElementById('adFormError').classList.remove('hidden'); }
       finally { btn.disabled = false; btn.textContent = 'Simpan Iklan'; }
