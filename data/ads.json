@@ -208,5 +208,15 @@
     "status": "aktif",
     "createdAt": "2026-12-23T04:55:37.660Z",
     "id": "ad-1798001735856"
+  },
+  {
+    "judul": "Garuda Indonesia",
+    "tipe": "gambar",
+    "gambar": "/assets/uploads/img-1798423960531.jpg",
+    "link": "#",
+    "posisi": "footer-grid",
+    "status": "aktif",
+    "createdAt": "2026-12-28T02:12:52.626Z",
+    "id": "ad-1798423970737"
   }
 ]
